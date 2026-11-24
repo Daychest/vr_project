@@ -1,20 +1,19 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-struct Location
+[System.Serializable]
+public struct Location
 {
-    Texture2D panorama;
-    GameObject ring;
+    public Texture2D panorama;
+    public GameObject ring;
 }
 
 public class Main : MonoBehaviour
 {
     public Material skyboxMaterial;
-    public Texture2D[] panoramas;
+    public Location[] locations;
 
-
-
-    int currentPanoramaIndex = 0;
+    int currentLocationIndex = 0;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -25,32 +24,32 @@ public class Main : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        if (Keyboard.current != null &&
-            Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            currentPanoramaIndex++;
-            if (currentPanoramaIndex >= panoramas.Length)
-            {
-                currentPanoramaIndex = 0;
-            }
-            SwitchSkybox(currentPanoramaIndex);
-        }
+        //if (Keyboard.current != null &&
+        //    Keyboard.current.spaceKey.wasPressedThisFrame)
+        //{
+        //    currentPanoramaIndex++;
+        //    if (currentPanoramaIndex >= panoramas.Length)
+        //    {
+        //        currentPanoramaIndex = 0;
+        //    }
+        //    SwitchSkybox(currentPanoramaIndex);
+        //}
     }
 
-    public static void switchLocation(int locationIndex)
+    public void switchLocation(int locationIndex)
     {
+        locations[currentLocationIndex].ring.SetActive(false);
 
+        currentLocationIndex = locationIndex;
+        switchSkybox(locations[locationIndex].panorama);
+        locations[locationIndex].ring.SetActive(true);
     }
 
   
 
-    public void SwitchSkybox(int index)
+    public void switchSkybox(Texture2D panorama)
     {
-        if (index < 0 || index >= panoramas.Length)
-            return;
-
-        skyboxMaterial.SetTexture("_MainTex", panoramas[index]);
-
+        skyboxMaterial.SetTexture("_MainTex", panorama);
         RenderSettings.skybox = skyboxMaterial;
 
         // Update reflections

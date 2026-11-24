@@ -4,6 +4,8 @@ using UnityEngine;
 public class Ring : Interactive
 {
     public Camera targetCamera;
+    public int targetLocationIndex;
+    public GameObject executor;
 
     void LateUpdate()
     {
@@ -49,6 +51,6 @@ public class Ring : Interactive
 
     public new void Interact()
     {
-        Debug.Log("lskajflsakfl");
+        executor.GetComponent<Main>().switchLocation(targetLocationIndex);
     }
 }
