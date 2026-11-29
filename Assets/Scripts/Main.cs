@@ -1,24 +1,112 @@
+using NUnit.Framework;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
 [System.Serializable]
-public struct Location
+public struct LocationOld
 {
     public Texture2D panorama;
     public GameObject ring;
 }
 
+[System.Serializable]
+public class Location
+{
+    public Texture2D panorama;
+    public string fileName;
+    public List<Vector2> ringOffsets;
+
+    public Location()
+    {
+        this.ringOffsets = new List<Vector2>();
+    }
+}
+
 public class Main : MonoBehaviour
 {
     public Material skyboxMaterial;
-    public Location[] locations;
+    public LocationOld[] locationsOld;
+
+    public List<Location> locations = new List<Location>();
 
     int currentLocationIndex = 0;
+
+    public string[] panoramaNames;
+    public Texture2D[] panoramaTextures;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
+        string folderPath = Path.Combine(Application.dataPath, "Panoramas");
+
+        string[] files = Directory.GetFiles(folderPath, "*.jpg");
+
+        panoramaNames = new string[files.Length];
+        panoramaTextures = new Texture2D[files.Length];
+
+        for (int i = 0; i < files.Length; i++)
+        {
+            Location location = new Location();
+            location.fileName = Path.GetFileNameWithoutExtension(files[i]);
+
+            byte[] imageData = File.ReadAllBytes(files[i]);
+
+            Texture2D texture = new Texture2D(2, 2);
+            texture.LoadImage(imageData);
+
+            location.panorama = texture;
+
+            locations.Add(location);
+        }
+
+        Debug.Log($"Loaded {panoramaNames.Length} panoramas.");
+
+        foreach (Location location1 in locations)
+        {
+            foreach (Location location2 in locations)
+            {
+                if (location1.fileName == location2.fileName)
+                {
+                    continue;
+                }
+
+                Vector2 distanceBetweenLocations = getDistanceVector(location1.fileName, location2.fileName);
+                location1.ringOffsets.Add(distanceBetweenLocations);
+            }
+        }
+    }
+
+
+    public static Vector2 getDistanceVector(string point1, string point2)
+    {
+        string[] coords1 = point1.Split(',');
+        string[] coords2 = point2.Split(',');
+
+        double lat1 = double.Parse(coords1[0], CultureInfo.InvariantCulture);
+        double lon1 = double.Parse(coords1[1], CultureInfo.InvariantCulture);
+
+        double lat2 = double.Parse(coords2[0], CultureInfo.InvariantCulture);
+        double lon2 = double.Parse(coords2[1], CultureInfo.InvariantCulture);
+
+        double radLat1 = lat1 * Mathf.Deg2Rad;
+        double radLat2 = lat2 * Mathf.Deg2Rad;
+        double radLon1 = lon1 * Mathf.Deg2Rad;
+        double radLon2 = lon2 * Mathf.Deg2Rad;
+
+        double earthRadius = 6371000.0;
+
+        double dLat = radLat2 - radLat1;
+        double dLon = radLon2 - radLon1;
+
+        double avgLat = (radLat1 + radLat2) / 2.0;
+
+        float x = (float)(dLon * earthRadius * System.Math.Cos(avgLat));
+        float y = (float)(dLat * earthRadius);
+
+        return new Vector2(x, y);
     }
 
     // Update is called once per frame
@@ -38,12 +126,15 @@ public class Main : MonoBehaviour
 
     public void switchLocation(int locationIndex)
     {
-        locations[currentLocationIndex].ring.SetActive(false);
+        //locations[currentLocationIndex].ring.SetActive(false);
 
-        currentLocationIndex = locationIndex;
-        switchSkybox(locations[locationIndex].panorama);
-        locations[locationIndex].ring.SetActive(true);
+        //currentLocationIndex = locationIndex;
+        //switchSkybox(locations[locationIndex].panorama);
+        //locations[locationIndex].ring.SetActive(true);
     }
+
+
+    
 
   
 
