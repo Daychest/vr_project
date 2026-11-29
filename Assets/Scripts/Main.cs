@@ -2,6 +2,7 @@ using NUnit.Framework;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using UnityEditor.MemoryProfiler;
 using UnityEngine;
 using UnityEngine.InputSystem;
 
@@ -17,16 +18,30 @@ public class Location
 {
     public Texture2D panorama;
     public string fileName;
-    public List<Vector2> ringOffsets;
+    public List<Connection> connections;
 
     public Location()
     {
-        this.ringOffsets = new List<Vector2>();
+        this.connections = new List<Connection>();
+    }
+}
+
+public class Connection
+{
+    public Location location;
+    public Vector2 offset;
+
+    public Connection(Location location, Vector2 offset)
+    {
+        this.location = location;
+        this.offset = offset;
     }
 }
 
 public class Main : MonoBehaviour
 {
+    public float ringHeight = 2;
+
     public Material skyboxMaterial;
     public LocationOld[] locationsOld;
 
@@ -36,6 +51,10 @@ public class Main : MonoBehaviour
 
     public string[] panoramaNames;
     public Texture2D[] panoramaTextures;
+
+    public List<GameObject> rings = new List<GameObject>();
+    public GameObject ringObject;
+    public GameObject player;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -73,10 +92,12 @@ public class Main : MonoBehaviour
                     continue;
                 }
 
-                Vector2 distanceBetweenLocations = getDistanceVector(location1.fileName, location2.fileName);
-                location1.ringOffsets.Add(distanceBetweenLocations);
+                Vector2 offset = getDistanceVector(location1.fileName, location2.fileName);
+                location1.connections.Add(new Connection(location2, offset));
             }
         }
+
+        loadLocation(locations[0]);
     }
 
 
@@ -134,11 +155,24 @@ public class Main : MonoBehaviour
     }
 
 
-    
+    public void loadLocation(Location location)
+    {
+        setSkybox(location.panorama);
 
-  
+        rings.Clear();
+        foreach (Connection connection in location.connections)
+        {
+            GameObject ring = Instantiate(ringObject);
+            ring.transform.position = new Vector3(connection.offset.x, ringHeight, connection.offset.y);
+            ring.transform.LookAt(player.transform);
+            rings.Add(ring);
+        }
+    }
 
-    public void switchSkybox(Texture2D panorama)
+
+
+
+    public void setSkybox(Texture2D panorama)
     {
         skyboxMaterial.SetTexture("_MainTex", panorama);
         RenderSettings.skybox = skyboxMaterial;
