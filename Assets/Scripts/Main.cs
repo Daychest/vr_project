@@ -72,7 +72,7 @@ public class Main : MonoBehaviour
 
             byte[] imageData = File.ReadAllBytes(files[i]);
 
-            Texture2D texture = new Texture2D(2, 2);
+            Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             texture.LoadImage(imageData);
 
             location.panorama = texture;
