@@ -48,11 +48,14 @@ public class Main : MonoBehaviour
     public Material skyboxMaterial;
     public GameObject ringObject;
     public GameObject player;
+    public Camera mainCamera;
 
     public List<Location> locations = new List<Location>();
     public Location currentLocation;
 
     public List<GameObject> rings = new List<GameObject>();
+
+    public float debugRotationSpeed;
 
     public float ringHeight;
 
@@ -61,6 +64,8 @@ public class Main : MonoBehaviour
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
+        mainCamera = Camera.main;
+
         string folderPath = Path.Combine(Application.dataPath, "Panoramas");
 
         string[] files = Directory.GetFiles(folderPath, "*.jpg");
@@ -149,6 +154,24 @@ public class Main : MonoBehaviour
             Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             loadLocation(currentLocation);
+        }
+
+        float rotationAmount = debugRotationSpeed * Time.deltaTime;
+        if (Keyboard.current.aKey.isPressed)
+        {
+            player.transform.Rotate(0, -rotationAmount, 0);
+        }
+        if (Keyboard.current.dKey.isPressed)
+        {
+            player.transform.Rotate(0, rotationAmount, 0);
+        }
+        if (Keyboard.current.wKey.isPressed)
+        {
+            mainCamera.transform.Rotate(-rotationAmount, 0, 0);
+        }
+        if (Keyboard.current.sKey.isPressed)
+        {
+            mainCamera.transform.Rotate(rotationAmount, 0, 0);
         }
     }
 
