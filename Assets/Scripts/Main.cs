@@ -66,7 +66,16 @@ public class Main : MonoBehaviour
     {
         mainCamera = Camera.main;
 
-        string folderPath = Path.Combine(Application.dataPath, "Panoramas");
+        string folderPath = Path.Combine(
+            Application.streamingAssetsPath,
+            "Panoramas"
+        );
+
+        if (!Directory.Exists(folderPath))
+        {
+            Debug.LogError("Panorama folder not found: " + folderPath);
+            return;
+        }
 
         string[] files = Directory.GetFiles(folderPath, "*.jpg");
 
@@ -77,12 +86,21 @@ public class Main : MonoBehaviour
 
             byte[] imageData = File.ReadAllBytes(files[i]);
 
-            Texture2D texture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            texture.LoadImage(imageData);
+            Texture2D texture = new Texture2D(
+                2, 2, TextureFormat.RGBA32, false
+            );
+
+            if (!texture.LoadImage(imageData))
+            {
+                Debug.LogError("Failed to load image: " + files[i]);
+                Destroy(texture);
+                continue;
+            }
 
             location.panorama = texture;
 
-            location.streetViewValues = stringToStreetViewValues(location.fileName);
+            location.streetViewValues =
+                stringToStreetViewValues(location.fileName);
 
             locations.Add(location);
         }
