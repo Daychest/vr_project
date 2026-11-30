@@ -19,6 +19,7 @@ public class Location
     public Texture2D panorama;
     public string fileName;
     public List<Connection> connections;
+    public StreetViewValues streetViewValues;
 
     public Location()
     {
@@ -38,9 +39,18 @@ public class Connection
     }
 }
 
+public class StreetViewValues
+{
+    public float latitude;
+    public float longitude;
+    public float fov;
+    public float heading;
+    public float pitch;
+}
+
 public class Main : MonoBehaviour
 {
-    public float ringHeight = 2;
+    public float ringHeight;
 
     public Material skyboxMaterial;
     public LocationOld[] locationsOld;
@@ -55,6 +65,10 @@ public class Main : MonoBehaviour
     public List<GameObject> rings = new List<GameObject>();
     public GameObject ringObject;
     public GameObject player;
+
+    public float rotationAngle;
+
+    public Location currentLocation;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -78,6 +92,8 @@ public class Main : MonoBehaviour
 
             location.panorama = texture;
 
+            location.streetViewValues = stringToStreetViewValues(location.fileName);
+
             locations.Add(location);
         }
 
@@ -92,7 +108,9 @@ public class Main : MonoBehaviour
                     continue;
                 }
 
-                Vector2 offset = getDistanceVector(location1.fileName, location2.fileName);
+                Vector2 offset = getDistanceVector(location1.streetViewValues.latitude, location1.streetViewValues.longitude, 
+                                                   location2.streetViewValues.latitude, location2.streetViewValues.longitude);
+
                 location1.connections.Add(new Connection(location2, offset));
             }
         }
@@ -100,17 +118,30 @@ public class Main : MonoBehaviour
         loadLocation(locations[0]);
     }
 
-
-    public static Vector2 getDistanceVector(string point1, string point2)
+    public StreetViewValues stringToStreetViewValues(string str)
     {
-        string[] coords1 = point1.Split(',');
-        string[] coords2 = point2.Split(',');
+        string[] values = str.Split(',');
 
-        double lat1 = double.Parse(coords1[0], CultureInfo.InvariantCulture);
-        double lon1 = double.Parse(coords1[1], CultureInfo.InvariantCulture);
+        StreetViewValues streetViewValues = new StreetViewValues();
+        streetViewValues.latitude = float.Parse(values[0], CultureInfo.InvariantCulture);
+        streetViewValues.longitude = float.Parse(values[1], CultureInfo.InvariantCulture);
+        streetViewValues.fov = float.Parse(values[3].Replace("y", ""), CultureInfo.InvariantCulture);
+        streetViewValues.heading = float.Parse(values[4].Replace("h", ""), CultureInfo.InvariantCulture);
+        streetViewValues.pitch = float.Parse(values[5].Replace("t", ""), CultureInfo.InvariantCulture);
 
-        double lat2 = double.Parse(coords2[0], CultureInfo.InvariantCulture);
-        double lon2 = double.Parse(coords2[1], CultureInfo.InvariantCulture);
+        return streetViewValues;
+    }
+
+
+
+
+    public static Vector2 getDistanceVector(float lat1, float lon1, float lat2, float lon2)
+    {
+        //string[] coords1 = point1.Split(',');
+        //string[] coords2 = point2.Split(',');
+
+        //double lat1 = double.Parse(coords1[0], CultureInfo.InvariantCulture);
+        //double lon1 = double.Parse(coords1[1], CultureInfo.InvariantCulture);
 
         double radLat1 = lat1 * Mathf.Deg2Rad;
         double radLat2 = lat2 * Mathf.Deg2Rad;
@@ -130,19 +161,21 @@ public class Main : MonoBehaviour
         return new Vector2(x, y);
     }
 
+    public void ringInteract(GameObject ring)
+    {
+        loadLocation(ring.GetComponent<Ring>().targetLocation);
+        Debug.Log("TRIGGERED");
+    }
+
     // Update is called once per frame
     void Update()
     {
-        //if (Keyboard.current != null &&
-        //    Keyboard.current.spaceKey.wasPressedThisFrame)
-        //{
-        //    currentPanoramaIndex++;
-        //    if (currentPanoramaIndex >= panoramas.Length)
-        //    {
-        //        currentPanoramaIndex = 0;
-        //    }
-        //    SwitchSkybox(currentPanoramaIndex);
-        //}
+        if (Keyboard.current != null &&
+            Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            Debug.Log("SPACE");
+            loadLocation(currentLocation);
+        }
     }
 
     public void switchLocation(int locationIndex)
@@ -157,16 +190,46 @@ public class Main : MonoBehaviour
 
     public void loadLocation(Location location)
     {
+        currentLocation = location;
+
         setSkybox(location.panorama);
 
+        foreach (GameObject ring in rings)
+        {
+            Destroy(ring);
+        }
         rings.Clear();
+
         foreach (Connection connection in location.connections)
         {
             GameObject ring = Instantiate(ringObject);
-            ring.transform.position = new Vector3(connection.offset.x, ringHeight, connection.offset.y);
-            ring.transform.LookAt(player.transform);
+            Vector2 rotatedOffset = RotateVector2(connection.offset, rotationAngle);
+            ring.transform.position = new Vector3(rotatedOffset.x, ringHeight, rotatedOffset.y);
+
+            lookAwayFrom(ring.transform, player.transform);
+            ring.GetComponent<Interaction>().interactFunction = ringInteract;
+            ring.GetComponent<Ring>().targetLocation = connection.location;
             rings.Add(ring);
         }
+    }
+
+    public void lookAwayFrom(Transform modifiable, Transform target)
+    {
+        Vector3 vector = target.position - modifiable.position;
+        modifiable.LookAt(modifiable.position - vector);
+    }
+
+    public Vector2 RotateVector2(Vector2 vector, float angleDegrees)
+    {
+        float angle = angleDegrees * Mathf.Deg2Rad;
+
+        float cos = Mathf.Cos(angle);
+        float sin = Mathf.Sin(angle);
+
+        return new Vector2(
+            vector.x * cos - vector.y * sin,
+            vector.x * sin + vector.y * cos
+        );
     }
 
 

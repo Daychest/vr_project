@@ -1,55 +1,42 @@
 using UnityEngine;
 
-public class Ring : Interactive
+public class Ring : MonoBehaviour
 {
-    public Camera targetCamera;
+    Camera mainCamera;
     public int targetLocationIndex;
-    public GameObject executor;
+    public Location targetLocation;
 
-    void LateUpdate()
-    {
-        if (targetCamera == null)
-            targetCamera = Camera.main;
+    float normalScale;
+    float expandedScale;
 
-        transform.LookAt(
-            transform.position + targetCamera.transform.rotation * Vector3.forward,
-            targetCamera.transform.rotation * Vector3.up
-        );
-    }
+    public float expansionSpeed = 5f;
+    public float interactionRadius;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
     {
-        
-    }
+        normalScale = transform.localScale.x;
+        expandedScale = normalScale * 1.5f;
 
-    public float normalScale = 1f;
-    public float expandedScale = 1.5f;
-    public float speed = 5f;
-    public float viewAngle = 15f;
+        mainCamera = Camera.main;
+    }
 
     void Update()
     {
-        if (targetCamera == null)
-            targetCamera = Camera.main;
+        Vector3 direction = (transform.position - mainCamera.transform.position).normalized;
 
-        Vector3 direction = (transform.position - targetCamera.transform.position).normalized;
+        float angle = Vector3.Angle(mainCamera.transform.forward, direction);
 
-        float angle = Vector3.Angle(targetCamera.transform.forward, direction);
+        float cameraDistance = Vector3.Distance(transform.position, mainCamera.transform.position);
 
-        float targetScale = angle < viewAngle
-            ? expandedScale
-            : normalScale;
+        float interactionAngle = Mathf.Atan2(interactionRadius, cameraDistance) * Mathf.Rad2Deg;
+
+        float targetScale = angle < interactionAngle ? expandedScale : normalScale;
 
         transform.localScale = Vector3.Lerp(
             transform.localScale,
             Vector3.one * targetScale,
-            Time.deltaTime * speed
+            Time.deltaTime * expansionSpeed
         );
-    }
-
-    public new void Interact()
-    {
-        executor.GetComponent<Main>().switchLocation(targetLocationIndex);
     }
 }

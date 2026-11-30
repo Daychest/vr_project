@@ -378,15 +378,19 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 20fc3bc3fbb517149a2d88040908472d, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
-  ringHeight: 2
+  ringHeight: 1
   skyboxMaterial: {fileID: 2100000, guid: a0ab0e76fd35b924ab93a2156f4631eb, type: 2}
   locationsOld: []
   locations: []
   panoramaNames: []
   panoramaTextures: []
   rings: []
-  ringObject: {fileID: 4374779755190156461, guid: ddb5a681879cc0249b82add602328740, type: 3}
+  ringObject: {fileID: 5572167006707245386, guid: ddb5a681879cc0249b82add602328740, type: 3}
   player: {fileID: 907292807}
+  rotationAngle: 218
+  currentLocation:
+    panorama: {fileID: 0}
+    fileName: 
 --- !u!4 &363901338
 Transform:
   m_ObjectHideFlags: 0
