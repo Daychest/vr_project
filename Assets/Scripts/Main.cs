@@ -7,18 +7,11 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [System.Serializable]
-public struct LocationOld
-{
-    public Texture2D panorama;
-    public GameObject ring;
-}
-
-[System.Serializable]
 public class Location
 {
     public Texture2D panorama;
     public string fileName;
-    public List<Connection> connections;
+    [SerializeReference] public List<Connection> connections;
     public StreetViewValues streetViewValues;
 
     public Location()
@@ -27,6 +20,7 @@ public class Location
     }
 }
 
+[System.Serializable]
 public class Connection
 {
     public Location location;
@@ -39,6 +33,7 @@ public class Connection
     }
 }
 
+[System.Serializable]
 public class StreetViewValues
 {
     public float latitude;
@@ -50,25 +45,18 @@ public class StreetViewValues
 
 public class Main : MonoBehaviour
 {
-    public float ringHeight;
-
     public Material skyboxMaterial;
-    public LocationOld[] locationsOld;
-
-    public List<Location> locations = new List<Location>();
-
-    int currentLocationIndex = 0;
-
-    public string[] panoramaNames;
-    public Texture2D[] panoramaTextures;
-
-    public List<GameObject> rings = new List<GameObject>();
     public GameObject ringObject;
     public GameObject player;
 
-    public float rotationAngle;
-
+    public List<Location> locations = new List<Location>();
     public Location currentLocation;
+
+    public List<GameObject> rings = new List<GameObject>();
+
+    public float ringHeight;
+
+    public float rotationAngle;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -76,9 +64,6 @@ public class Main : MonoBehaviour
         string folderPath = Path.Combine(Application.dataPath, "Panoramas");
 
         string[] files = Directory.GetFiles(folderPath, "*.jpg");
-
-        panoramaNames = new string[files.Length];
-        panoramaTextures = new Texture2D[files.Length];
 
         for (int i = 0; i < files.Length; i++)
         {
@@ -97,7 +82,7 @@ public class Main : MonoBehaviour
             locations.Add(location);
         }
 
-        Debug.Log($"Loaded {panoramaNames.Length} panoramas.");
+        Debug.Log($"Found {files.Length} panoramas.");
 
         foreach (Location location1 in locations)
         {
@@ -132,17 +117,8 @@ public class Main : MonoBehaviour
         return streetViewValues;
     }
 
-
-
-
     public static Vector2 getDistanceVector(float lat1, float lon1, float lat2, float lon2)
     {
-        //string[] coords1 = point1.Split(',');
-        //string[] coords2 = point2.Split(',');
-
-        //double lat1 = double.Parse(coords1[0], CultureInfo.InvariantCulture);
-        //double lon1 = double.Parse(coords1[1], CultureInfo.InvariantCulture);
-
         double radLat1 = lat1 * Mathf.Deg2Rad;
         double radLat2 = lat2 * Mathf.Deg2Rad;
         double radLon1 = lon1 * Mathf.Deg2Rad;
@@ -164,7 +140,6 @@ public class Main : MonoBehaviour
     public void ringInteract(GameObject ring)
     {
         loadLocation(ring.GetComponent<Ring>().targetLocation);
-        Debug.Log("TRIGGERED");
     }
 
     // Update is called once per frame
@@ -173,20 +148,9 @@ public class Main : MonoBehaviour
         if (Keyboard.current != null &&
             Keyboard.current.spaceKey.wasPressedThisFrame)
         {
-            Debug.Log("SPACE");
             loadLocation(currentLocation);
         }
     }
-
-    public void switchLocation(int locationIndex)
-    {
-        //locations[currentLocationIndex].ring.SetActive(false);
-
-        //currentLocationIndex = locationIndex;
-        //switchSkybox(locations[locationIndex].panorama);
-        //locations[locationIndex].ring.SetActive(true);
-    }
-
 
     public void loadLocation(Location location)
     {
@@ -231,9 +195,6 @@ public class Main : MonoBehaviour
             vector.x * sin + vector.y * cos
         );
     }
-
-
-
 
     public void setSkybox(Texture2D panorama)
     {
