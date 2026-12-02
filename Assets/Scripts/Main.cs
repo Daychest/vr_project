@@ -69,7 +69,6 @@ public class Main : MonoBehaviour
             Application.streamingAssetsPath,
             "Panoramas"
         );
-        Debug.Log(folderPath);
 
         string[] panoramaFiles;
 
@@ -100,7 +99,6 @@ public class Main : MonoBehaviour
         }
 
         panoramaFiles = Directory.GetFiles(folderPath, "*.jpg");
-        Debug.Log(panoramaFiles.Length);
 
         for (int i = 0; i < panoramaFiles.Length; i++)
         {
@@ -125,7 +123,21 @@ public class Main : MonoBehaviour
                     continue;
                 }
 
-                Texture2D texture = DownloadHandlerTexture.GetContent(request);
+                byte[] imageData = request.downloadHandler.data;
+
+                Texture2D texture = new Texture2D(
+                    2,
+                    2,
+                    TextureFormat.RGBA32,
+                    false  // Disable mipmaps
+                );
+
+                if (!texture.LoadImage(imageData))
+                {
+                    Debug.LogError("Failed to load image: " + imagePath);
+                    Destroy(texture);
+                    continue;
+                }
 
                 Location location = new Location();
 
