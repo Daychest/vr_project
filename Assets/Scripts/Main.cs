@@ -55,6 +55,7 @@ public class StreetViewValues
     public float fov;
     public float heading;
     public float pitch;
+    public float rotation;
 }
 
 public class Main : MonoBehaviour
@@ -75,6 +76,10 @@ public class Main : MonoBehaviour
     public float ringHeight;
 
     public float rotationAngle;
+
+    public float distanceMultiplier;
+
+    public int startLocation;
 
     Camera mainCamera;
 
@@ -193,7 +198,7 @@ public class Main : MonoBehaviour
             }
         }
 
-        loadLocation(locations[8]);
+        loadLocation(locations[startLocation]);
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -216,11 +221,12 @@ public class Main : MonoBehaviour
         streetViewValues.fov = float.Parse(values[3].Replace("y", ""), CultureInfo.InvariantCulture);
         streetViewValues.heading = float.Parse(values[4].Replace("h", ""), CultureInfo.InvariantCulture);
         streetViewValues.pitch = float.Parse(values[5].Replace("t", ""), CultureInfo.InvariantCulture);
+        streetViewValues.rotation = float.Parse(values[6], CultureInfo.InvariantCulture);
 
         return streetViewValues;
     }
 
-    public static Vector2 getDistanceVector(float lat1, float lon1, float lat2, float lon2)
+    public Vector2 getDistanceVector(float lat1, float lon1, float lat2, float lon2)
     {
         double radLat1 = lat1 * Mathf.Deg2Rad;
         double radLat2 = lat2 * Mathf.Deg2Rad;
@@ -237,7 +243,7 @@ public class Main : MonoBehaviour
         float x = (float)(dLon * earthRadius * System.Math.Cos(avgLat));
         float y = (float)(dLat * earthRadius);
 
-        return new Vector2(x, y);
+        return new Vector2(x, y) * distanceMultiplier;
     }
 
     public void ringInteract(GameObject ring)
@@ -290,7 +296,8 @@ public class Main : MonoBehaviour
             GameObject ring = Instantiate(ringObject);
             ring.GetComponent<Ring>().interactor = interactor;
 
-            Vector2 rotatedOffset = RotateVector2(connection.offset, rotationAngle);
+            Vector2 rotatedOffset = RotateVector2(connection.offset, -location.streetViewValues.rotation);
+            rotatedOffset = RotateVector2(rotatedOffset, rotationAngle);
             ring.transform.position = new Vector3(rotatedOffset.x, ringHeight, rotatedOffset.y);
 
             lookAwayFrom(ring.transform, player.transform);

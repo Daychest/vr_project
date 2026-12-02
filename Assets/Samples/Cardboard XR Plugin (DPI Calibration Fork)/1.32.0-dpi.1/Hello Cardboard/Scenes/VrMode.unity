@@ -278,10 +278,13 @@ MonoBehaviour:
       fov: 0
       heading: 0
       pitch: 0
+      rotation: 0
   rings: []
-  debugRotationSpeed: 60
+  debugRotationSpeed: 80
   ringHeight: 1
-  rotationAngle: 218
+  rotationAngle: 95
+  distanceMultiplier: 1
+  startLocation: 0
   references:
     version: 2
     RefIds: []
