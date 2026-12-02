@@ -1,11 +1,13 @@
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
+using System.Linq;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Networking;
-using TMPro;
 
 [System.Serializable]
 public class Country
@@ -79,45 +81,54 @@ public class Main : MonoBehaviour
     IEnumerator LoadPanoramas()
     {
         string folderPath = Path.Combine(
-            Application.streamingAssetsPath,
-            "Panoramas"
-        );
+    Application.streamingAssetsPath,
+    "Panoramas"
+);
+
+        string outputPath = Path.Combine(folderPath, "panoramas.txt");
+
+        if (Directory.Exists(folderPath))
+        {
+            string[] files = Directory.GetFiles(
+                folderPath,
+                "*",
+                SearchOption.AllDirectories
+            );
+
+            // Keep only JPG files and convert to relative paths
+            string[] relativePaths = files
+                .Where(file => Path.GetExtension(file).Equals(
+                    ".jpg",
+                    StringComparison.OrdinalIgnoreCase
+                ))
+                .Select(file => Path.GetRelativePath(folderPath, file))
+                .ToArray();
+
+            File.WriteAllLines(outputPath, relativePaths);
+
+            Debug.Log($"Found {relativePaths.Length} JPG files.");
+            Debug.Log($"Saved to: {outputPath}");
+        }
 
         string[] panoramaFiles;
 
-#if (UNITY_ANDROID && !UNITY_EDITOR) || true
-    // Android: Get filenames from a separate manifest
-    string manifestPath = Path.Combine(folderPath, "panoramas.txt");
+        // Android: Get filenames from a separate manifest
+        string manifestPath = Path.Combine(folderPath, "panoramas.txt");
 
-    using (UnityWebRequest request = UnityWebRequest.Get(manifestPath))
-    {
-        yield return request.SendWebRequest();
-
-        if (request.result != UnityWebRequest.Result.Success)
+        using (UnityWebRequest request = UnityWebRequest.Get(manifestPath))
         {
-            Debug.LogError("Failed to load panorama manifest: " + request.error);
-            yield break;
-        }
+            yield return request.SendWebRequest();
 
-        panoramaFiles = request.downloadHandler.text
-            .Split(new[] { '\r', '\n' },
-            System.StringSplitOptions.RemoveEmptyEntries);
-    }
-#else
-        // Windows / Unity Editor
-        if (!Directory.Exists(folderPath))
-        {
-            Debug.LogError("Panorama folder not found: " + folderPath);
-            yield break;
-        }
+            if (request.result != UnityWebRequest.Result.Success)
+            {
+                Debug.LogError("Failed to load panorama manifest: " + request.error);
+                yield break;
+            }
 
-        panoramaFiles = Directory.GetFiles(folderPath, "*.jpg");
-
-        for (int i = 0; i < panoramaFiles.Length; i++)
-        {
-            panoramaFiles[i] = Path.GetFileName(panoramaFiles[i]);
+            panoramaFiles = request.downloadHandler.text
+                .Split(new[] { '\r', '\n' },
+                System.StringSplitOptions.RemoveEmptyEntries);
         }
-#endif
 
         foreach (string file in panoramaFiles)
         {
