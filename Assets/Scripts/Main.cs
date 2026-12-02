@@ -8,6 +8,17 @@ using UnityEngine.Networking;
 using TMPro;
 
 [System.Serializable]
+public class Country
+{
+    string name;
+    public List<Location> locations;
+    public Country()
+    {
+        this.locations = new List<Location>();
+    }
+}
+
+[System.Serializable]
 public class Location
 {
     public Texture2D panorama;
@@ -74,7 +85,7 @@ public class Main : MonoBehaviour
 
         string[] panoramaFiles;
 
-#if UNITY_ANDROID && !UNITY_EDITOR
+#if (UNITY_ANDROID && !UNITY_EDITOR) || true
     // Android: Get filenames from a separate manifest
     string manifestPath = Path.Combine(folderPath, "panoramas.txt");
 
