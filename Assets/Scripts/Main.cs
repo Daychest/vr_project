@@ -1,12 +1,11 @@
-using NUnit.Framework;
 using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
-//using UnityEditor.MemoryProfiler;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Networking;
+using TMPro;
 
 [System.Serializable]
 public class Location
@@ -47,11 +46,12 @@ public class StreetViewValues
 
 public class Main : MonoBehaviour
 {
+    public TextMeshPro debugText;
+
+    public GameObject interactor;
     public Material skyboxMaterial;
     public GameObject ringObject;
     public GameObject player;
-    public Camera mainCamera;
-
     public List<Location> locations = new List<Location>();
     public Location currentLocation;
 
@@ -62,6 +62,8 @@ public class Main : MonoBehaviour
     public float ringHeight;
 
     public float rotationAngle;
+
+    Camera mainCamera;
 
     IEnumerator LoadPanoramas()
     {
@@ -261,6 +263,8 @@ public class Main : MonoBehaviour
         foreach (Connection connection in location.connections)
         {
             GameObject ring = Instantiate(ringObject);
+            ring.GetComponent<Ring>().interactor = interactor;
+
             Vector2 rotatedOffset = RotateVector2(connection.offset, rotationAngle);
             ring.transform.position = new Vector3(rotatedOffset.x, ringHeight, rotatedOffset.y);
 
