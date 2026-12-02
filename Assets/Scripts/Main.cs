@@ -1,10 +1,12 @@
 using NUnit.Framework;
+using System.Collections;
 using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 //using UnityEditor.MemoryProfiler;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Networking;
 
 [System.Serializable]
 public class Location
@@ -61,51 +63,83 @@ public class Main : MonoBehaviour
 
     public float rotationAngle;
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
+    IEnumerator LoadPanoramas()
     {
-        mainCamera = Camera.main;
-
         string folderPath = Path.Combine(
             Application.streamingAssetsPath,
             "Panoramas"
         );
+        Debug.Log(folderPath);
 
+        string[] panoramaFiles;
+
+#if UNITY_ANDROID && !UNITY_EDITOR
+    // Android: Get filenames from a separate manifest
+    string manifestPath = Path.Combine(folderPath, "panoramas.txt");
+
+    using (UnityWebRequest request = UnityWebRequest.Get(manifestPath))
+    {
+        yield return request.SendWebRequest();
+
+        if (request.result != UnityWebRequest.Result.Success)
+        {
+            Debug.LogError("Failed to load panorama manifest: " + request.error);
+            yield break;
+        }
+
+        panoramaFiles = request.downloadHandler.text
+            .Split(new[] { '\r', '\n' },
+            System.StringSplitOptions.RemoveEmptyEntries);
+    }
+#else
+        // Windows / Unity Editor
         if (!Directory.Exists(folderPath))
         {
             Debug.LogError("Panorama folder not found: " + folderPath);
-            return;
+            yield break;
         }
 
-        string[] files = Directory.GetFiles(folderPath, "*.jpg");
+        panoramaFiles = Directory.GetFiles(folderPath, "*.jpg");
+        Debug.Log(panoramaFiles.Length);
 
-        for (int i = 0; i < files.Length; i++)
+        for (int i = 0; i < panoramaFiles.Length; i++)
         {
-            Location location = new Location();
-            location.fileName = Path.GetFileNameWithoutExtension(files[i]);
+            panoramaFiles[i] = Path.GetFileName(panoramaFiles[i]);
+        }
+#endif
 
-            byte[] imageData = File.ReadAllBytes(files[i]);
+        foreach (string file in panoramaFiles)
+        {
+            string fileName = Path.GetFileNameWithoutExtension(file);
 
-            Texture2D texture = new Texture2D(
-                2, 2, TextureFormat.RGBA32, false
-            );
+            string imagePath = Path.Combine(folderPath, file);
 
-            if (!texture.LoadImage(imageData))
+            using (UnityWebRequest request = UnityWebRequestTexture.GetTexture(imagePath))
             {
-                Debug.LogError("Failed to load image: " + files[i]);
-                Destroy(texture);
-                continue;
+                yield return request.SendWebRequest();
+
+                if (request.result != UnityWebRequest.Result.Success)
+                {
+                    Debug.LogError("Failed to load image: " + imagePath +
+                                   " Error: " + request.error);
+                    continue;
+                }
+
+                Texture2D texture = DownloadHandlerTexture.GetContent(request);
+
+                Location location = new Location();
+
+                location.fileName = fileName;
+                location.panorama = texture;
+
+                location.streetViewValues =
+                    stringToStreetViewValues(location.fileName);
+
+                locations.Add(location);
             }
-
-            location.panorama = texture;
-
-            location.streetViewValues =
-                stringToStreetViewValues(location.fileName);
-
-            locations.Add(location);
         }
 
-        Debug.Log($"Found {files.Length} panoramas.");
+        Debug.Log($"Loaded {locations.Count} panoramas.");
 
         foreach (Location location1 in locations)
         {
@@ -116,7 +150,7 @@ public class Main : MonoBehaviour
                     continue;
                 }
 
-                Vector2 offset = getDistanceVector(location1.streetViewValues.latitude, location1.streetViewValues.longitude, 
+                Vector2 offset = getDistanceVector(location1.streetViewValues.latitude, location1.streetViewValues.longitude,
                                                    location2.streetViewValues.latitude, location2.streetViewValues.longitude);
 
                 location1.connections.Add(new Connection(location2, offset));
@@ -124,6 +158,13 @@ public class Main : MonoBehaviour
         }
 
         loadLocation(locations[0]);
+    }
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        mainCamera = Camera.main;
+        StartCoroutine(LoadPanoramas());
     }
 
     public StreetViewValues stringToStreetViewValues(string str)
