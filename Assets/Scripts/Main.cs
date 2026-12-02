@@ -193,7 +193,7 @@ public class Main : MonoBehaviour
             }
         }
 
-        loadLocation(locations[0]);
+        loadLocation(locations[5]);
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
