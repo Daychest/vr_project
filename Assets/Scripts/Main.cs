@@ -193,7 +193,7 @@ public class Main : MonoBehaviour
             }
         }
 
-        loadLocation(locations[5]);
+        loadLocation(locations[8]);
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -205,7 +205,10 @@ public class Main : MonoBehaviour
 
     public StreetViewValues stringToStreetViewValues(string str)
     {
-        string[] values = str.Split(',');
+        string[] pathSections = str.Split('\\');
+        string fileName = pathSections[pathSections.Length - 1];
+        string[] values = fileName.Split(',');
+        Debug.Log(fileName);
 
         StreetViewValues streetViewValues = new StreetViewValues();
         streetViewValues.latitude = float.Parse(values[0], CultureInfo.InvariantCulture);
