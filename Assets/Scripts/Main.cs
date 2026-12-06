@@ -68,6 +68,7 @@ public class Main : MonoBehaviour
     public GameObject player;
     public List<Location> locations = new List<Location>();
     public List<Country> countries= new List<Country>();
+    public List<Country> visitedCountries = new List<Country>();
     public Location currentLocation;
 
     public List<GameObject> rings = new List<GameObject>();
@@ -204,23 +205,42 @@ public class Main : MonoBehaviour
 
         Debug.Log($"Loaded {locations.Count} panoramas.");
 
-        foreach (Location location1 in locations)
+        foreach (Country country in countries)
         {
-            foreach (Location location2 in locations)
+            foreach (Location location1 in country.locations)
             {
-                if (location1.fileName == location2.fileName)
+                foreach (Location location2 in country.locations)
                 {
-                    continue;
+                    if (location1.fileName == location2.fileName)
+                    {
+                        continue;
+                    }
+
+                    Vector2 offset = getDistanceVector(location1.streetViewValues.latitude, location1.streetViewValues.longitude,
+                                                       location2.streetViewValues.latitude, location2.streetViewValues.longitude);
+
+                    location1.connections.Add(new Connection(location2, offset));
                 }
-
-                Vector2 offset = getDistanceVector(location1.streetViewValues.latitude, location1.streetViewValues.longitude,
-                                                   location2.streetViewValues.latitude, location2.streetViewValues.longitude);
-
-                location1.connections.Add(new Connection(location2, offset));
             }
         }
 
+        
+
         //loadLocation(locations[startLocation]);
+        loadUnvisitedCountry();
+    }
+
+    void loadUnvisitedCountry()
+    {
+        foreach (Country country in countries)
+        {
+            if (!visitedCountries.Contains(country))
+            {
+                loadLocation(country.locations[0]);
+                visitedCountries.Add(country);
+                return;
+            }
+        }
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -286,6 +306,10 @@ public class Main : MonoBehaviour
             Keyboard.current.spaceKey.wasPressedThisFrame)
         {
             loadLocation(currentLocation);
+        }
+        if (Keyboard.current.nKey.wasPressedThisFrame)
+        {
+            loadUnvisitedCountry();
         }
 
         float rotationAmount = debugRotationSpeed * Time.deltaTime;
