@@ -66,7 +66,6 @@ public class Main : MonoBehaviour
     public Material skyboxMaterial;
     public GameObject ringObject;
     public GameObject player;
-    public List<Location> locations = new List<Location>();
     public List<Country> countries= new List<Country>();
     public List<Country> visitedCountries = new List<Country>();
     public Location currentLocation;
@@ -202,8 +201,6 @@ public class Main : MonoBehaviour
                 locationCountry.locations.Add(location);
             }
         }
-
-        Debug.Log($"Loaded {locations.Count} panoramas.");
 
         foreach (Country country in countries)
         {
