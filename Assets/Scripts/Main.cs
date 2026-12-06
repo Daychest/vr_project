@@ -12,7 +12,7 @@ using UnityEngine.Networking;
 [System.Serializable]
 public class Country
 {
-    string name;
+    public string name;
     public List<Location> locations;
     public Country()
     {
@@ -67,6 +67,7 @@ public class Main : MonoBehaviour
     public GameObject ringObject;
     public GameObject player;
     public List<Location> locations = new List<Location>();
+    public List<Country> countries= new List<Country>();
     public Location currentLocation;
 
     public List<GameObject> rings = new List<GameObject>();
@@ -176,7 +177,28 @@ public class Main : MonoBehaviour
                 location.streetViewValues =
                     stringToStreetViewValues(location.fileName);
 
-                locations.Add(location);
+               
+
+                string[] pathSections = imagePath.Split("\\");
+                string countryName = pathSections[pathSections.Length - 2];
+
+                Country locationCountry = new Country();
+                bool countryCreatedAlready = false;
+                foreach (Country country in countries)
+                {
+                    if (country.name == countryName)
+                    {
+                        locationCountry = country;
+                        countryCreatedAlready = true;
+                        break;
+                    }
+                }
+                if (!countryCreatedAlready)
+                {
+                    countries.Add(locationCountry);
+                }
+                locationCountry.name = countryName;
+                locationCountry.locations.Add(location);
             }
         }
 
@@ -198,7 +220,7 @@ public class Main : MonoBehaviour
             }
         }
 
-        loadLocation(locations[startLocation]);
+        //loadLocation(locations[startLocation]);
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -214,6 +236,9 @@ public class Main : MonoBehaviour
         string fileName = pathSections[pathSections.Length - 1];
         string[] values = fileName.Split(',');
         Debug.Log(fileName);
+        Debug.Log(values.Length);
+
+
 
         StreetViewValues streetViewValues = new StreetViewValues();
         streetViewValues.latitude = float.Parse(values[0], CultureInfo.InvariantCulture);
@@ -221,7 +246,10 @@ public class Main : MonoBehaviour
         streetViewValues.fov = float.Parse(values[3].Replace("y", ""), CultureInfo.InvariantCulture);
         streetViewValues.heading = float.Parse(values[4].Replace("h", ""), CultureInfo.InvariantCulture);
         streetViewValues.pitch = float.Parse(values[5].Replace("t", ""), CultureInfo.InvariantCulture);
-        streetViewValues.rotation = float.Parse(values[6], CultureInfo.InvariantCulture);
+        if (values.Length >= 8)
+        {
+            streetViewValues.rotation = float.Parse(values[6], CultureInfo.InvariantCulture);
+        }
 
         return streetViewValues;
     }
