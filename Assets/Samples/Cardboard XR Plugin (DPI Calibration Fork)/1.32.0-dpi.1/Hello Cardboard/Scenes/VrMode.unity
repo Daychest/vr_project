@@ -229,12 +229,12 @@ MonoBehaviour:
   rings: []
   debugRotationSpeed: 30
   ringHeight: 1
-  rotationAngle: 95
+  rotationAngle: 91
   distanceMultiplier: 1
   startLocation: 0
   optionCount: 3
   buttonSpacing: 0.8
-  quizLength: 2
+  quizLength: 10
   markerSize: 0
   markerExpandedSize: 0
   references:
