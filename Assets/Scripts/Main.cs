@@ -282,12 +282,9 @@ public class Main : MonoBehaviour
                     location1.connections.Add(new Connection(location2, offset));
                 }
             }
-
-            if (country.locations.Count == 0)
-            {
-                Debug.Log("No locations found for country: " + country.folderName);
-            }
         }
+
+        countries.RemoveAll(country => country.locations.Count == 0);
 
 
 
@@ -313,6 +310,11 @@ public class Main : MonoBehaviour
 
     void resetGame()
     {
+        if (quizLength > countries.Count)
+        {
+            quizLength = countries.Count;
+        }
+
         quizCountries.Clear();
 
         List<Country> countryPool = new List<Country>(countries);
@@ -381,6 +383,11 @@ public class Main : MonoBehaviour
         countryButtons.Clear();
 
         //create stuff
+        if (optionCount > countries.Count)
+        {
+            optionCount = countries.Count;
+        }
+
         topBox.GetComponentInChildren<TMP_Text>().text = "Missä maassa olet?";
 
         float tableHeight = (1 + optionCount) * buttonSpacing;
