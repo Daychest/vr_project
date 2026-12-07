@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1977967950071805395}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: marker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -44,7 +44,7 @@ GameObject:
   - component: {fileID: 78589998077229037}
   - component: {fileID: 8103448980565009816}
   - component: {fileID: 5661807825708710872}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -227,7 +227,7 @@ GameObject:
   - component: {fileID: 5408098982441299536}
   - component: {fileID: 3667682077172523716}
   - component: {fileID: 2209164958032812152}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: flag
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -355,7 +355,7 @@ GameObject:
   - component: {fileID: 5953454504949423848}
   - component: {fileID: 9090599254946245954}
   - component: {fileID: 2261357925888309975}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: wrong
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -483,7 +483,7 @@ GameObject:
   - component: {fileID: 6435774558359755720}
   - component: {fileID: 8010774290268412796}
   - component: {fileID: 8213350066745451122}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: flagBox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -610,7 +610,7 @@ GameObject:
   - component: {fileID: 6547848842230794301}
   - component: {fileID: 7240718896274812052}
   - component: {fileID: 942652122925877219}
-  - component: {fileID: 45541606187976917}
+  - component: {fileID: 3840513158691214559}
   m_Layer: 6
   m_Name: box
   m_TagString: Untagged
@@ -712,7 +712,7 @@ MeshCollider:
   m_Convex: 0
   m_CookingOptions: 30
   m_Mesh: {fileID: 10210, guid: 0000000000000000e000000000000000, type: 0}
---- !u!114 &45541606187976917
+--- !u!114 &3840513158691214559
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -721,11 +721,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 6061237771496940774}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 5b03d3d50de19f449a24435d01a16966, type: 3}
+  m_Script: {fileID: 11500000, guid: 6bbb6ea3bafa00b4f9161728fe731227, type: 3}
   m_Name: 
-  m_EditorClassIdentifier: '::'
-  topBox: {fileID: 0}
-  countryButtonObject: {fileID: 0}
+  m_EditorClassIdentifier: Assembly-CSharp::Interaction
+  interactModeOverride: 1
+  twistMultiplierOverride: 0
+  dwellTimerOverride: 0
 --- !u!1 &6375017534684646618
 GameObject:
   m_ObjectHideFlags: 0
@@ -735,8 +736,9 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 7458186772713609167}
+  - component: {fileID: 8937544930943283630}
   m_Layer: 6
-  m_Name: countryBox
+  m_Name: countryButton
   m_TagString: Untagged
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
@@ -762,6 +764,24 @@ Transform:
   - {fileID: 1977967950071805395}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &8937544930943283630
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6375017534684646618}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: c082f0395e1581144a49862bff7ba01a, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: '::'
+  country:
+    name: 
+    locations: []
+  references:
+    version: 2
+    RefIds: []
 --- !u!1 &6685093175097988919
 GameObject:
   m_ObjectHideFlags: 0
@@ -775,7 +795,7 @@ GameObject:
   - component: {fileID: 135165709189332395}
   - component: {fileID: 143258051693748409}
   - component: {fileID: 7108970802489703644}
-  m_Layer: 6
+  m_Layer: 0
   m_Name: correct
   m_TagString: Untagged
   m_Icon: {fileID: 0}

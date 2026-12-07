@@ -4,7 +4,9 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.IO;
 using System.Linq;
+using System.Net.NetworkInformation;
 using TMPro;
+using UnityEditor.MemoryProfiler;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Networking;
@@ -69,6 +71,7 @@ public class Main : MonoBehaviour
     public GameObject player;
     public GameObject table;
     public GameObject topBox;
+    public GameObject continueButton;
     public GameObject countryButtonObject;
 
 
@@ -275,14 +278,12 @@ public class Main : MonoBehaviour
             countryButtons.Add(countryButton);
             countryButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing * (i + 1), 0);
              
-            Debug.Log("BEFORE " + potentialCountries.Count);
-
             int countryIndex = UnityEngine.Random.Range(0, potentialCountries.Count - 1);
             Country chosenCountry = potentialCountries[countryIndex];
             setCountryButtonCountry(countryButton, chosenCountry);
             potentialCountries.Remove(chosenCountry);
 
-            Debug.Log("After " + potentialCountries.Count);
+            countryButton.GetComponentInChildren<Interaction>().interactFunction = countryButtonInteract;
         }
 
         int correctButtonIndex = UnityEngine.Random.Range(0, optionCount - 1);
@@ -292,7 +293,32 @@ public class Main : MonoBehaviour
 
     void setCountryButtonCountry(GameObject countryButton, Country country)
     {
+        countryButton.GetComponent<CountryButton>().country = country;
         countryButton.GetComponentInChildren<TMP_Text>().text = country.name;
+    }
+
+    void countryButtonInteract(GameObject countryButtonBox)
+    {
+        GameObject countryButton = countryButtonBox.transform.parent.gameObject;
+        Country chosenCountry = countryButton.GetComponent<CountryButton>().country;
+
+        
+
+        if (chosenCountry == currentCountry)
+        {
+            float tableHeight = buttonSpacing * 3;
+
+            topBox.GetComponentInChildren<TMP_Text>().text = "Oikein!";
+            topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
+
+            continueButton.SetActive(true);
+            continueButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
+
+            countryButton.transform.position = topBox.transform.position - new Vector3(0, 2 * buttonSpacing, 0);
+            countryButton.GetComponentInChildren<Interaction>().enabled = false;
+
+
+        }
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -365,6 +391,11 @@ public class Main : MonoBehaviour
         }
 
         float rotationAmount = debugRotationSpeed * Time.deltaTime;
+        if (Keyboard.current.leftShiftKey.isPressed)
+        {
+            rotationAmount *= 3;
+        }
+
         if (Keyboard.current.aKey.isPressed)
         {
             player.transform.Rotate(0, -rotationAmount, 0);
