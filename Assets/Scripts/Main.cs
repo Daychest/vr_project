@@ -91,6 +91,7 @@ public class Thing
     public GameObject gameObject = null;
     public float rotationOffset = 0;
     public float targetRotationOffset = 0;
+    public bool inAnimation = false;
 }
 
 [System.Serializable]
@@ -166,6 +167,9 @@ public class Main : MonoBehaviour
     public float expandedButtonScale;
     public float expandedRingScale;
     public float expansionSpeed;
+    public float rotationSpeed;
+    public float rotationSnapBound;
+    public float positionSnapBound;
 
 
     Camera mainCamera;
@@ -335,6 +339,9 @@ public class Main : MonoBehaviour
         Thing newThing = new Thing();
         newThing.thingType = ThingType.BUTTON;
         newThing.hasScaling = true;
+        newThing.inAnimation = true;
+        newThing.rotationOffset = 180;
+        newThing.targetRotationOffset = 0;
         things.Add(newThing);
 
         newThing.gameObject = Instantiate(buttonObject);
@@ -538,39 +545,36 @@ public class Main : MonoBehaviour
         }
     }
 
-    void setRoomState(RoomState roomState)
-    {
-        setSkybox(roomState.panorama);
+    //void setRoomState(RoomState roomState)
+    //{
+    //    setSkybox(roomState.panorama);
 
-        int buttonCount = roomState.buttonStates.Count;
-        Vector3 topButtonPosition = table.transform.position + new Vector3(0, buttonCount * buttonSpacing / 2, 0);
+    //    int buttonCount = roomState.buttonStates.Count;
+    //    Vector3 topButtonPosition = table.transform.position + new Vector3(0, buttonCount * buttonSpacing / 2, 0);
 
-        for (int buttonStateIndex = 0; buttonStateIndex < buttonCount; buttonStateIndex++)
-        {
-            ButtonState buttonState = roomState.buttonStates[buttonStateIndex];
-            foreach (GameObject oldButton in buttons)
-            {
-                if (roomState.slideCountryButtons)
-                {
-                    if (oldButton.GetComponent<Button>().country == buttonState.country)
-                    {
-                        ButtonTransition buttonTransition = new ButtonTransition();
-                        buttonTransition.targetPosition = topButtonPosition - new Vector3(0, buttonSpacing * buttonStateIndex, 0);
-                        buttonTransitions.Add(buttonTransition);
-                        buttons.Remove(oldButton);
-                    }
-                }         
-            }
+    //    for (int buttonStateIndex = 0; buttonStateIndex < buttonCount; buttonStateIndex++)
+    //    {
+    //        ButtonState buttonState = roomState.buttonStates[buttonStateIndex];
+    //        foreach (GameObject oldButton in buttons)
+    //        {
+    //            if (roomState.slideCountryButtons)
+    //            {
+    //                if (oldButton.GetComponent<Button>().country == buttonState.country)
+    //                {
+    //                    ButtonTransition buttonTransition = new ButtonTransition();
+    //                    buttonTransition.targetPosition = topButtonPosition - new Vector3(0, buttonSpacing * buttonStateIndex, 0);
+    //                    buttonTransitions.Add(buttonTransition);
+    //                    buttons.Remove(oldButton);
+    //                }
+    //            }         
+    //        }
 
 
 
-            GameObject button = Instantiate(buttonObject);
+    //        GameObject button = Instantiate(buttonObject);
             
-        }
-
-
-
-    }
+    //    }
+    //}
 
     void handleRaycastInteraction()
     {
@@ -794,7 +798,37 @@ public class Main : MonoBehaviour
         {
             if (thing.thingType == ThingType.BUTTON)
             {
+                Button buttonScript = thing.gameObject.GetComponent<Button>();
+
                 thing.gameObject.transform.position = table.transform.position;
+                lookAwayFrom(thing.gameObject.transform, mainCamera.transform);
+
+                if (thing.inAnimation)
+                {
+                    if (Mathf.Abs(thing.rotationOffset - thing.targetRotationOffset) <= rotationSnapBound)
+                    {
+                        thing.rotationOffset = thing.targetRotationOffset;
+                        thing.inAnimation = false;
+                    }
+
+                    thing.rotationOffset = Mathf.Lerp(thing.rotationOffset, thing.targetRotationOffset, Time.deltaTime * rotationSpeed);
+
+                    foreach (GameObject objectToRotate in buttonScript.objectsToRotate)
+                    {
+                        objectToRotate.transform.localEulerAngles = new Vector3(thing.rotationOffset, 0, 0);
+                    }
+
+                    if (Mathf.Abs(thing.rotationOffset) > 90)
+                    {
+                        thing.gameObject.SetActive(false);
+                    }
+                    else
+                    {
+                        thing.gameObject.SetActive(true);
+                    }
+                }
+
+                
             }
 
             if (thing.hasScaling)

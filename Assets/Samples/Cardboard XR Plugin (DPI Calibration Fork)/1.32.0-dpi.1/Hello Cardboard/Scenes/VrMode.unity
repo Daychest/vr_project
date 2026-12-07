@@ -421,9 +421,11 @@ MonoBehaviour:
   optionCount: 3
   buttonSpacing: 0.8
   quizLength: 5
-  expandedButtonScale: 1.5
+  expandedButtonScale: 1.1
   expandedRingScale: 1.5
   expansionSpeed: 5
+  rotationSnapBound: 1
+  positionSnapBound: 0.01
   markerSize: 0
   markerExpandedSize: 0
   references:
