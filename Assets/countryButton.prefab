@@ -361,7 +361,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &6051758863137083232
 Transform:
   m_ObjectHideFlags: 0
@@ -776,6 +776,8 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: c082f0395e1581144a49862bff7ba01a, type: 3}
   m_Name: 
   m_EditorClassIdentifier: '::'
+  correct: {fileID: 6685093175097988919}
+  wrong: {fileID: 5745611228176027102}
   country:
     name: 
     locations: []
@@ -801,7 +803,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &6508003540327475593
 Transform:
   m_ObjectHideFlags: 0

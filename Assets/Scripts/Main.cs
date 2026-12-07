@@ -321,6 +321,7 @@ public class Main : MonoBehaviour
 
             countryButton.transform.position = topBox.transform.position - new Vector3(0, 1 * buttonSpacing, 0);
             Destroy(countryButton.GetComponentInChildren<Interaction>());
+            countryButton.GetComponent<CountryButton>().correct.SetActive(true);
 
             continueButton.SetActive(true);
             continueButton.transform.position = topBox.transform.position - new Vector3(0, 2 * buttonSpacing, 0);
@@ -335,6 +336,7 @@ public class Main : MonoBehaviour
 
             countryButton.transform.position = topBox.transform.position - new Vector3(0, 1 * buttonSpacing, 0);
             Destroy(countryButton.GetComponentInChildren<Interaction>());
+            countryButton.GetComponent<CountryButton>().wrong.SetActive(true);
 
             foreach (GameObject countryButtonIter in countryButtons)
             {
@@ -342,6 +344,7 @@ public class Main : MonoBehaviour
                 {
                     countryButtonIter.transform.position = topBox.transform.position - new Vector3(0, 2 * buttonSpacing, 0);
                     Destroy(countryButtonIter.GetComponentInChildren<Interaction>());
+                    countryButtonIter.GetComponent<CountryButton>().correct.SetActive(true);
                 }
                 else
                 {
