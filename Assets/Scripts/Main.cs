@@ -14,9 +14,10 @@ using UnityEngine.Networking;
 [System.Serializable]
 public class Country
 {
-    public string name;
+    public string displayName;
+    public string folderName;
+    public Texture2D flagTexture;
     public List<Location> locations;
-    public Flag flag;
     public Country()
     {
         this.locations = new List<Location>();
@@ -61,13 +62,6 @@ public class StreetViewValues
     public float rotation;
 }
 
-[System.Serializable]
-public class Flag
-{
-    public string countryName;
-    public Texture2D image;
-}
-
 public class Main : MonoBehaviour
 {
     //Initialize stuff
@@ -84,7 +78,6 @@ public class Main : MonoBehaviour
 
 
     public List<Country> countries= new List<Country>();
-    public List<Flag> flags= new List<Flag>();
     public List<GameObject> countryButtons= new List<GameObject>();
     
     
@@ -207,30 +200,21 @@ public class Main : MonoBehaviour
                 string countryName = pathSections[pathSections.Length - 2];
 
                 Country locationCountry = new Country();
-                bool countryCreatedAlready = false;
+                bool countryInList = false;
                 foreach (Country country in countries)
                 {
-                    if (country.name == countryName)
+                    if (country.folderName == countryName)
                     {
                         locationCountry = country;
-                        countryCreatedAlready = true;
+                        countryInList = true;
                         break;
                     }
                 }
-                if (!countryCreatedAlready)
+                if (!countryInList)
                 {
-                    countries.Add(locationCountry);
+                    Debug.Log("Following country was not in list: " + countryName);
                 }
-                locationCountry.name = countryName;
                 locationCountry.locations.Add(location);
-
-                foreach (Flag flag in flags)
-                {
-                    if (flag.countryName == locationCountry.name)
-                    {
-                        locationCountry.flag = flag;
-                    }
-                }
             }
         }
 
@@ -250,6 +234,11 @@ public class Main : MonoBehaviour
 
                     location1.connections.Add(new Connection(location2, offset));
                 }
+            }
+
+            if (country.locations.Count == 0)
+            {
+                Debug.Log("No locations found for country: " + country.folderName);
             }
         }
 
@@ -297,7 +286,7 @@ public class Main : MonoBehaviour
             countryButtons.Add(countryButton);
             countryButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing * (i + 1), 0);
              
-            int countryIndex = UnityEngine.Random.Range(0, potentialCountries.Count - 1);
+            int countryIndex = UnityEngine.Random.Range(0, potentialCountries.Count);
             Country chosenCountry = potentialCountries[countryIndex];
             setCountryButtonCountry(countryButton, chosenCountry);
             potentialCountries.Remove(chosenCountry);
@@ -305,7 +294,7 @@ public class Main : MonoBehaviour
             countryButton.GetComponentInChildren<Interaction>().interactFunction = countryButtonInteract;
         }
 
-        int correctButtonIndex = UnityEngine.Random.Range(0, optionCount - 1);
+        int correctButtonIndex = UnityEngine.Random.Range(0, optionCount);
         GameObject correctButton = countryButtons[correctButtonIndex];
         setCountryButtonCountry(correctButton, currentCountry);
     }
@@ -315,12 +304,12 @@ public class Main : MonoBehaviour
         countryButton.GetComponent<CountryButton>().country = country;
 
         Material flagMaterial = new Material(Shader.Find("Unlit/Transparent"));
-        flagMaterial.mainTexture = country.flag.image;
+        flagMaterial.mainTexture = country.flagTexture;
 
         GameObject flag = countryButton.GetComponent<CountryButton>().flag;
         flag.GetComponent<MeshRenderer>().material = flagMaterial;
 
-        countryButton.GetComponentInChildren<TMP_Text>().text = country.name;
+        countryButton.GetComponentInChildren<TMP_Text>().text = country.displayName;
     }
 
     void countryButtonInteract(GameObject countryButtonBox)
@@ -355,7 +344,7 @@ public class Main : MonoBehaviour
         {
             float tableHeight = buttonSpacing * 4;
 
-            topBox.GetComponentInChildren<TMP_Text>().text = "Oikea vastaus: " + currentCountry.name;
+            topBox.GetComponentInChildren<TMP_Text>().text = "Oikea vastaus: " + currentCountry.displayName;
             topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
 
             countryButton.transform.position = topBox.transform.position - new Vector3(0, 1 * buttonSpacing, 0);
@@ -402,10 +391,6 @@ public class Main : MonoBehaviour
         string[] pathSections = str.Split('\\');
         string fileName = pathSections[pathSections.Length - 1];
         string[] values = fileName.Split(',');
-        Debug.Log(fileName);
-        Debug.Log(values.Length);
-
-
 
         StreetViewValues streetViewValues = new StreetViewValues();
         streetViewValues.latitude = float.Parse(values[0], CultureInfo.InvariantCulture);
