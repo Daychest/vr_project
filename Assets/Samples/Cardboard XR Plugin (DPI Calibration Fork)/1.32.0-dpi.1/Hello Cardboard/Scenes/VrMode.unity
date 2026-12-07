@@ -331,6 +331,9 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   debugText: {fileID: 160055512}
+  interactionLayer:
+    serializedVersion: 2
+    m_Bits: 64
   interactor: {fileID: 564361078}
   skyboxMaterial: {fileID: 2100000, guid: a0ab0e76fd35b924ab93a2156f4631eb, type: 2}
   ringObject: {fileID: 5572167006707245386, guid: ddb5a681879cc0249b82add602328740, type: 3}
@@ -388,6 +391,7 @@ MonoBehaviour:
   quizCountries: []
   countryButtons: []
   buttons: []
+  buttonStates: []
   newButtons: []
   buttonTransitions: []
   currentLocation:
@@ -408,6 +412,7 @@ MonoBehaviour:
     locations: []
   currentPanorama: {fileID: 0}
   rings: []
+  things: []
   debugRotationSpeed: 30
   ringHeight: 1
   rotationAngle: 91
@@ -416,6 +421,9 @@ MonoBehaviour:
   optionCount: 3
   buttonSpacing: 0.8
   quizLength: 5
+  expandedButtonScale: 1.5
+  expandedRingScale: 1.5
+  expansionSpeed: 5
   markerSize: 0
   markerExpandedSize: 0
   references:

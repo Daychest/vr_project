@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -70,6 +71,26 @@ public class ButtonState
     public bool interactable = false;
     public bool correct = false;
     public bool wrong = false;
+    public float targetScale = 1;
+    public GameObject button;
+    public int position;
+}
+
+[System.Serializable]
+public enum ThingType
+{
+    BUTTON, PANORAMA, RING
+}
+
+[System.Serializable]
+public class Thing
+{
+    public ThingType thingType;
+    public bool hasScaling = false;
+    public float targetScale = 1;
+    public GameObject gameObject = null;
+    public float rotationOffset = 0;
+    public float targetRotationOffset = 0;
 }
 
 [System.Serializable]
@@ -98,6 +119,7 @@ public class Main : MonoBehaviour
     //Initialize stuff
     public TextMeshPro debugText;
 
+    public LayerMask interactionLayer;
     public GameObject interactor;
     public Material skyboxMaterial;
     public GameObject ringObject;
@@ -117,6 +139,7 @@ public class Main : MonoBehaviour
     public List<Country> quizCountries = new List<Country>();
     public List<GameObject> countryButtons = new List<GameObject>();
     public List<GameObject> buttons = new List<GameObject>();
+    public List<ButtonState> buttonStates = new List<ButtonState>();
     public List<GameObject> newButtons = new List<GameObject>();
     public List<ButtonTransition> buttonTransitions = new List<ButtonTransition>();
     
@@ -126,6 +149,7 @@ public class Main : MonoBehaviour
     public Texture2D currentPanorama;
 
     public List<GameObject> rings = new List<GameObject>();
+    public List<Thing> things = new List<Thing>();
 
     public float debugRotationSpeed;
 
@@ -139,6 +163,9 @@ public class Main : MonoBehaviour
     public int optionCount;
     public float buttonSpacing;
     public int quizLength;
+    public float expandedButtonScale;
+    public float expandedRingScale;
+    public float expansionSpeed;
 
 
     Camera mainCamera;
@@ -295,15 +322,24 @@ public class Main : MonoBehaviour
     {
         setSkybox(menuPanorama);
 
-        float tableHeight = 2 * buttonSpacing;
-        topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
-        startButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
+        //float tableHeight = 2 * buttonSpacing;
+        //topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
+        //startButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
 
-        topBox.SetActive(true);
-        topBox.GetComponentInChildren<TMP_Text>().text = "Matkalippu";
+        //topBox.SetActive(true);
+        //topBox.GetComponentInChildren<TMP_Text>().text = "Matkalippu";
 
-        startButton.SetActive(true);
-        startButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
+        //startButton.SetActive(true);
+        //startButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
+
+        Thing newThing = new Thing();
+        newThing.thingType = ThingType.BUTTON;
+        newThing.hasScaling = true;
+        things.Add(newThing);
+
+        newThing.gameObject = Instantiate(buttonObject);
+        newThing.gameObject.GetComponentInChildren<ThingScript>().thing = newThing;
+        
     }
 
     void resetGame()
@@ -536,8 +572,48 @@ public class Main : MonoBehaviour
 
     }
 
-    void updateButtonAnimations()
+    void handleRaycastInteraction()
     {
+        Ray ray = mainCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+
+        if (Physics.Raycast(ray, out RaycastHit hit, 100f, interactionLayer))
+        {
+            Debug.Log("Hit: " + hit.collider.gameObject.name);
+            GameObject hitObject = hit.collider.gameObject;
+
+            ThingScript thingScript = hitObject.GetComponent<ThingScript>();
+            if (thingScript != null)
+            {
+                Thing thing = thingScript.thing;
+
+                if (thing.thingType == ThingType.BUTTON)
+                {
+                    thing.targetScale = expandedButtonScale;
+                }
+
+                if (thing.thingType == ThingType.RING)
+                {
+                    thing.targetScale = expandedRingScale;
+                }
+            }
+        }
+    }
+
+    void updateAnimations()
+    {
+        foreach (ButtonState buttonState in buttonStates)
+        {
+            Button buttonScript = buttonState.button.GetComponent<Button>();
+
+            buttonScript.buttonVisual.transform.localScale = Vector3.Lerp(buttonScript.buttonVisual.transform.localScale,
+                Vector3.one * buttonState.targetScale, expansionSpeed * Time.deltaTime);
+
+            buttonState.targetScale = 1;
+        }
+
+
+
+
         if (transitioning)
         {
             foreach (GameObject button in buttons)
@@ -650,6 +726,9 @@ public class Main : MonoBehaviour
         {
             mainCamera.transform.Rotate(rotationAmount, 0, 0);
         }
+
+        handleRaycastInteraction();
+        updateThings();
     }
 
     public void loadLocation(Location location)
@@ -707,5 +786,36 @@ public class Main : MonoBehaviour
 
         // Update reflections
         DynamicGI.UpdateEnvironment();
+    }
+
+    public void updateThings()
+    {
+        foreach (Thing thing in things)
+        {
+            if (thing.thingType == ThingType.BUTTON)
+            {
+                thing.gameObject.transform.position = table.transform.position;
+            }
+
+            if (thing.hasScaling)
+            {
+                GameObject objectToScale = null;
+
+                if (thing.thingType == ThingType.RING)
+                {
+                    objectToScale = thing.gameObject;
+                }
+
+                if (thing.thingType == ThingType.BUTTON)
+                {
+                    objectToScale = thing.gameObject.GetComponent<Button>().buttonVisual;
+                }
+
+                objectToScale.transform.localScale = Vector3.Lerp(objectToScale.transform.localScale,
+                    Vector3.one * thing.targetScale, expansionSpeed * Time.deltaTime);
+
+                thing.targetScale = 1;
+            }
+        }
     }
 }
