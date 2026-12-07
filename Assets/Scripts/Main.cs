@@ -342,8 +342,14 @@ public class Main : MonoBehaviour
         }
         countryButtons.Clear();
 
+        string endText = correctAnswers + "/" + quizLength + " arvattu oikein";
+        if (correctAnswers == quizLength)
+        {
+            endText += ". Hienoa!";
+        }
+
         topBox.SetActive(true);
-        topBox.GetComponentInChildren<TMP_Text>().text = correctAnswers + "/" + quizLength + " correct answers";
+        topBox.GetComponentInChildren<TMP_Text>().text = endText;
 
         restartButton.SetActive(true);
         restartButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
