@@ -74,7 +74,10 @@ public class Main : MonoBehaviour
     public GameObject table;
     public GameObject topBox;
     public GameObject continueButton;
+    public GameObject startButton;
+    public GameObject quitButton;
     public GameObject countryButtonObject;
+    public Texture2D menuPanorama;
 
 
     public List<Country> countries= new List<Country>();
@@ -242,9 +245,25 @@ public class Main : MonoBehaviour
             }
         }
 
-        
+
 
         //loadLocation(locations[startLocation]);
+        //loadUnvisitedCountry();
+        loadMenu();
+    }
+
+    void loadMenu()
+    {
+        topBox.SetActive(true);
+        startButton.SetActive(true);
+        startButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
+
+        setSkybox(menuPanorama);
+    }
+
+    void startButtonInteract(GameObject startButtonBox)
+    {
+        startButton.SetActive(false);
         loadUnvisitedCountry();
     }
 
