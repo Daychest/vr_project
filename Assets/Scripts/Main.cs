@@ -243,13 +243,15 @@ public class Main : MonoBehaviour
 
                
 
-                string[] pathSections = imagePath.Split("\\");
+                string[] pathSections = file.Split("\\");
                 string countryName = pathSections[pathSections.Length - 2];
 
                 Country locationCountry = new Country();
                 bool countryInList = false;
                 foreach (Country country in countries)
                 {
+                    debugText.text = countryName + "\n" + country.folderName;
+
                     if (country.folderName == countryName)
                     {
                         locationCountry = country;
@@ -284,13 +286,7 @@ public class Main : MonoBehaviour
             }
         }
 
-        int a = countries.Count;
-
         countries.RemoveAll(country => country.locations.Count == 0);
-
-        debugText.text = countries.Count + "\n" + a;
-
-
 
         //loadLocation(locations[startLocation]);
         //loadUnvisitedCountry();
