@@ -330,6 +330,12 @@ public class Main : MonoBehaviour
 
     void loadEndMenu()
     {
+        foreach (GameObject ring in rings)
+        {
+            Destroy(ring);
+        }
+        rings.Clear();
+
         float tableHeight = 2 * buttonSpacing;
         topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
         restartButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
