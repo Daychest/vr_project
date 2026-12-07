@@ -778,9 +778,13 @@ MonoBehaviour:
   m_EditorClassIdentifier: '::'
   correct: {fileID: 6685093175097988919}
   wrong: {fileID: 5745611228176027102}
+  flag: {fileID: 2897556673184895536}
   country:
     name: 
     locations: []
+    flag:
+      countryName: 
+      image: {fileID: 0}
   references:
     version: 2
     RefIds: []

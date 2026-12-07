@@ -16,6 +16,7 @@ public class Country
 {
     public string name;
     public List<Location> locations;
+    public Flag flag;
     public Country()
     {
         this.locations = new List<Location>();
@@ -60,6 +61,13 @@ public class StreetViewValues
     public float rotation;
 }
 
+[System.Serializable]
+public class Flag
+{
+    public string countryName;
+    public Texture2D image;
+}
+
 public class Main : MonoBehaviour
 {
     //Initialize stuff
@@ -76,6 +84,7 @@ public class Main : MonoBehaviour
 
 
     public List<Country> countries= new List<Country>();
+    public List<Flag> flags= new List<Flag>();
     public List<GameObject> countryButtons= new List<GameObject>();
     
     
@@ -214,6 +223,14 @@ public class Main : MonoBehaviour
                 }
                 locationCountry.name = countryName;
                 locationCountry.locations.Add(location);
+
+                foreach (Flag flag in flags)
+                {
+                    if (flag.countryName == locationCountry.name)
+                    {
+                        locationCountry.flag = flag;
+                    }
+                }
             }
         }
 
@@ -296,6 +313,13 @@ public class Main : MonoBehaviour
     void setCountryButtonCountry(GameObject countryButton, Country country)
     {
         countryButton.GetComponent<CountryButton>().country = country;
+
+        Material flagMaterial = new Material(Shader.Find("Unlit/Transparent"));
+        flagMaterial.mainTexture = country.flag.image;
+
+        GameObject flag = countryButton.GetComponent<CountryButton>().flag;
+        flag.GetComponent<MeshRenderer>().material = flagMaterial;
+
         countryButton.GetComponentInChildren<TMP_Text>().text = country.name;
     }
 

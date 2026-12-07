@@ -4,6 +4,7 @@ public class CountryButton : MonoBehaviour
 {
     public GameObject correct;
     public GameObject wrong;
+    public GameObject flag;
 
     public Country country;
 

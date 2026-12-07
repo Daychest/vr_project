@@ -159,6 +159,27 @@ MonoBehaviour:
   continueButton: {fileID: 6375017533008640791}
   countryButtonObject: {fileID: 6375017534684646618, guid: 04b82a8f54b12e846ae077ba6e0b68d5, type: 3}
   countries: []
+  flags:
+  - countryName: Australia
+    image: {fileID: 2800000, guid: 4a30069281c48bc45a95a5fd8dce00fa, type: 3}
+  - countryName: Italia
+    image: {fileID: 2800000, guid: 9c5e43085685343428fde346539d8fae, type: 3}
+  - countryName: Japani
+    image: {fileID: 2800000, guid: ec0d544884cbeef4e9604a62777b5008, type: 3}
+  - countryName: Norja
+    image: {fileID: 2800000, guid: 94e73a622c0a6ae45a8511924756ea58, type: 3}
+  - countryName: Peru
+    image: {fileID: 2800000, guid: a2c7a3ea65951234aac758fe0d7c0943, type: 3}
+  - countryName: Ranska
+    image: {fileID: 2800000, guid: a781d68834dc8c043be8d80a78e4cba7, type: 3}
+  - countryName: Suomi
+    image: {fileID: 2800000, guid: bbfb20cd1e839cd4fa3c1251cba1fad7, type: 3}
+  - countryName: "Ven\xE4j\xE4"
+    image: {fileID: 2800000, guid: f27bc6efec4d4e84eb5f1eddd63ffda9, type: 3}
+  - countryName: Yhdistyneet kuningaskunnat
+    image: {fileID: 2800000, guid: 5428c07a2f9b4604db9b20c0ef1a8209, type: 3}
+  - countryName: Yhdysvallat
+    image: {fileID: 2800000, guid: 08ee1134fd6fe8b40b95a5a109264c9f, type: 3}
   countryButtons: []
   visitedCountries: []
   currentLocation:
