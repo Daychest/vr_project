@@ -257,6 +257,8 @@ public class Main : MonoBehaviour
 
 
         //clear stuff
+        continueButton.SetActive(false);
+
         foreach (GameObject countryButton in countryButtons)
         {
             Destroy(countryButton);
@@ -302,8 +304,6 @@ public class Main : MonoBehaviour
         GameObject countryButton = countryButtonBox.transform.parent.gameObject;
         Country chosenCountry = countryButton.GetComponent<CountryButton>().country;
 
-        
-
         if (chosenCountry == currentCountry)
         {
             float tableHeight = buttonSpacing * 3;
@@ -311,14 +311,26 @@ public class Main : MonoBehaviour
             topBox.GetComponentInChildren<TMP_Text>().text = "Oikein!";
             topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
 
+            foreach (GameObject countryButtonIter in countryButtons)
+            {
+                if (countryButtonIter != countryButton)
+                {
+                    Destroy(countryButtonIter);
+                }
+            }
+
+            countryButton.transform.position = topBox.transform.position - new Vector3(0, 1 * buttonSpacing, 0);
+            Destroy(countryButton.GetComponentInChildren<Interaction>());
+
             continueButton.SetActive(true);
-            continueButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
-
-            countryButton.transform.position = topBox.transform.position - new Vector3(0, 2 * buttonSpacing, 0);
-            countryButton.GetComponentInChildren<Interaction>().enabled = false;
-
-
+            continueButton.transform.position = topBox.transform.position - new Vector3(0, 2 * buttonSpacing, 0);
+            continueButton.GetComponentInChildren<Interaction>().interactFunction = continueButtonInteract;
         }
+    }
+
+    void continueButtonInteract(GameObject continueButtonBox)
+    {
+        loadUnvisitedCountry();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
