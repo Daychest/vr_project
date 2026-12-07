@@ -200,8 +200,6 @@ public class Main : MonoBehaviour
                 System.StringSplitOptions.RemoveEmptyEntries);
         }
 
-        debugText.text = panoramaFiles.Length + "\n" + panoramaFiles[0];
-
         foreach (string file in panoramaFiles)
         {
             string fileName = Path.GetFileNameWithoutExtension(file);
@@ -286,7 +284,11 @@ public class Main : MonoBehaviour
             }
         }
 
+        int a = countries.Count;
+
         countries.RemoveAll(country => country.locations.Count == 0);
+
+        debugText.text = countries.Count + "\n" + a;
 
 
 
