@@ -9,7 +9,7 @@ GameObject:
   serializedVersion: 6
   m_Component:
   - component: {fileID: 1977967950071805395}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: marker
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -44,7 +44,7 @@ GameObject:
   - component: {fileID: 78589998077229037}
   - component: {fileID: 8103448980565009816}
   - component: {fileID: 5661807825708710872}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: Text (TMP)
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -227,7 +227,7 @@ GameObject:
   - component: {fileID: 5408098982441299536}
   - component: {fileID: 3667682077172523716}
   - component: {fileID: 2209164958032812152}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: flag
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -323,7 +323,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
@@ -355,7 +355,7 @@ GameObject:
   - component: {fileID: 5953454504949423848}
   - component: {fileID: 9090599254946245954}
   - component: {fileID: 2261357925888309975}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: wrong
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -483,7 +483,7 @@ GameObject:
   - component: {fileID: 6435774558359755720}
   - component: {fileID: 8010774290268412796}
   - component: {fileID: 8213350066745451122}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: flagBox
   m_TagString: Untagged
   m_Icon: {fileID: 0}
@@ -579,7 +579,7 @@ MeshCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 0
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 5
   m_Convex: 0
   m_CookingOptions: 30
@@ -780,11 +780,10 @@ MonoBehaviour:
   wrong: {fileID: 5745611228176027102}
   flag: {fileID: 2897556673184895536}
   country:
-    name: 
+    displayName: 
+    folderName: 
+    flagTexture: {fileID: 0}
     locations: []
-    flag:
-      countryName: 
-      image: {fileID: 0}
   references:
     version: 2
     RefIds: []
@@ -801,7 +800,7 @@ GameObject:
   - component: {fileID: 135165709189332395}
   - component: {fileID: 143258051693748409}
   - component: {fileID: 7108970802489703644}
-  m_Layer: 0
+  m_Layer: 2
   m_Name: correct
   m_TagString: Untagged
   m_Icon: {fileID: 0}

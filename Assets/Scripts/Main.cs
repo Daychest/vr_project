@@ -303,6 +303,8 @@ public class Main : MonoBehaviour
 
     void loadStartMenu()
     {
+        setSkybox(menuPanorama);
+
         float tableHeight = 2 * buttonSpacing;
         topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
         startButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
