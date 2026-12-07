@@ -1,3 +1,4 @@
+using JetBrains.Annotations;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -6,6 +7,7 @@ using System.IO;
 using System.Linq;
 using System.Net.NetworkInformation;
 using TMPro;
+using Unity.VisualScripting;
 using UnityEditor.MemoryProfiler;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -63,6 +65,39 @@ public class StreetViewValues
     public float rotation;
 }
 
+[System.Serializable]
+public class ButtonState
+{
+    public string text = null;
+    public Color color = Color.gray;
+    public Country country = null;
+    public Action<GameObject> interactFunction;
+    public bool interactable = false;
+    public bool correct = false;
+    public bool wrong = false;
+}
+
+[System.Serializable]
+public class RoomState
+{
+    public List<ButtonState> buttonStates;
+    public Texture2D panorama = null;
+    public bool slideCountryButtons = false;
+
+    public RoomState()
+    {
+        this.buttonStates = new List<ButtonState>();
+    }
+}
+
+[System.Serializable]
+public class ButtonTransition
+{
+    GameObject button;
+    public float targetAngle;
+    public Vector3 targetPosition;
+}
+
 public class Main : MonoBehaviour
 {
     //Initialize stuff
@@ -75,19 +110,25 @@ public class Main : MonoBehaviour
     public GameObject table;
     public GameObject topBox;
     public GameObject continueButton;
+    public GameObject restartButton;
     public GameObject startButton;
     public GameObject quitButton;
     public GameObject countryButtonObject;
+    public GameObject buttonObject;
     public Texture2D menuPanorama;
 
      
     public List<Country> countries = new List<Country>();
     public List<Country> quizCountries = new List<Country>();
     public List<GameObject> countryButtons = new List<GameObject>();
+    public List<GameObject> buttons = new List<GameObject>();
+    public List<GameObject> newButtons = new List<GameObject>();
+    public List<ButtonTransition> buttonTransitions = new List<ButtonTransition>();
     
     
     public Location currentLocation;
     public Country currentCountry;
+    public Texture2D currentPanorama;
 
     public List<GameObject> rings = new List<GameObject>();
 
@@ -104,9 +145,13 @@ public class Main : MonoBehaviour
     public float buttonSpacing;
     public int quizLength;
 
+
     Camera mainCamera;
     int correctAnswers = 0;
-    
+    bool transitioning = false;
+    public float markerSize;
+    public float markerExpandedSize;
+
 
     IEnumerator LoadPanoramas()
     {
@@ -258,14 +303,19 @@ public class Main : MonoBehaviour
 
     void loadStartMenu()
     {
+        float tableHeight = 2 * buttonSpacing;
+        topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
+        startButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
+
         topBox.SetActive(true);
         topBox.GetComponentInChildren<TMP_Text>().text = "Matkalippu";
 
         startButton.SetActive(true);
         startButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
+    }
 
-        setSkybox(menuPanorama);
-
+    void resetGame()
+    {
         quizCountries.Clear();
 
         List<Country> countryPool = new List<Country>(countries);
@@ -283,11 +333,23 @@ public class Main : MonoBehaviour
 
     void loadEndMenu()
     {
+        float tableHeight = 2 * buttonSpacing;
+        topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
+        restartButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
+
+        continueButton.SetActive(false);
+
+        foreach (GameObject countryButton in countryButtons)
+        {
+            Destroy(countryButton);
+        }
+        countryButtons.Clear();
+
         topBox.SetActive(true);
         topBox.GetComponentInChildren<TMP_Text>().text = correctAnswers + "/" + quizLength + " correct answers";
 
-        startButton.SetActive(true);
-        startButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
+        restartButton.SetActive(true);
+        restartButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
 
         setSkybox(menuPanorama);
     }
@@ -295,6 +357,8 @@ public class Main : MonoBehaviour
     void startButtonInteract(GameObject startButtonBox)
     {
         startButton.SetActive(false);
+        restartButton.SetActive(false);
+        resetGame();
         loadUnvisitedCountry();
     }
 
@@ -424,6 +488,56 @@ public class Main : MonoBehaviour
         }
     }
 
+    void setRoomState(RoomState roomState)
+    {
+        setSkybox(roomState.panorama);
+
+        int buttonCount = roomState.buttonStates.Count;
+        Vector3 topButtonPosition = table.transform.position + new Vector3(0, buttonCount * buttonSpacing / 2, 0);
+
+        for (int buttonStateIndex = 0; buttonStateIndex < buttonCount; buttonStateIndex++)
+        {
+            ButtonState buttonState = roomState.buttonStates[buttonStateIndex];
+            foreach (GameObject oldButton in buttons)
+            {
+                if (roomState.slideCountryButtons)
+                {
+                    if (oldButton.GetComponent<Button>().country == buttonState.country)
+                    {
+                        ButtonTransition buttonTransition = new ButtonTransition();
+                        buttonTransition.targetPosition = topButtonPosition - new Vector3(0, buttonSpacing * buttonStateIndex, 0);
+                        buttonTransitions.Add(buttonTransition);
+                        buttons.Remove(oldButton);
+                    }
+                }         
+            }
+
+
+
+            GameObject button = Instantiate(buttonObject);
+            
+        }
+
+
+
+    }
+
+    void updateButtonAnimations()
+    {
+        if (transitioning)
+        {
+            foreach (GameObject button in buttons)
+            {
+                int buttonIndex = buttons.IndexOf(button);
+                if (buttonIndex != -1)
+                {
+
+                }
+            }
+        }
+       
+    }
+
     void continueButtonInteract(GameObject continueButtonBox)
     {
         loadUnvisitedCountry();
@@ -433,6 +547,9 @@ public class Main : MonoBehaviour
     void Start()
     {
         mainCamera = Camera.main;
+        markerSize = buttonObject.GetComponent<Button>().correct.transform.localScale.x;
+        markerExpandedSize = markerSize * 1.5f;
+
         StartCoroutine(LoadPanoramas());
     }
 
@@ -567,6 +684,7 @@ public class Main : MonoBehaviour
 
     public void setSkybox(Texture2D panorama)
     {
+        currentPanorama = panorama;   
         skyboxMaterial.SetTexture("_MainTex", panorama);
         RenderSettings.skybox = skyboxMaterial;
 
