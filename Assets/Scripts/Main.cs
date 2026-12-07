@@ -567,7 +567,10 @@ public class Main : MonoBehaviour
         streetViewValues.fov = float.Parse(values[3].Replace("y", ""), CultureInfo.InvariantCulture);
         streetViewValues.heading = float.Parse(values[4].Replace("h", ""), CultureInfo.InvariantCulture);
         streetViewValues.pitch = float.Parse(values[5].Replace("t", ""), CultureInfo.InvariantCulture);
-        if (values.Length >= 8)
+
+        Debug.Log(values.Length + " " + fileName);
+
+        if (values.Length >= 7)
         {
             streetViewValues.rotation = float.Parse(values[6], CultureInfo.InvariantCulture);
         }
