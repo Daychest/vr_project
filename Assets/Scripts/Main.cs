@@ -10,6 +10,7 @@ using UnityEditor.MemoryProfiler;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.Networking;
+using static UnityEditor.Experimental.AssetDatabaseExperimental.AssetDatabaseCounters;
 
 [System.Serializable]
 public class Country
@@ -79,12 +80,12 @@ public class Main : MonoBehaviour
     public GameObject countryButtonObject;
     public Texture2D menuPanorama;
 
-
-    public List<Country> countries= new List<Country>();
-    public List<GameObject> countryButtons= new List<GameObject>();
+     
+    public List<Country> countries = new List<Country>();
+    public List<Country> quizCountries = new List<Country>();
+    public List<GameObject> countryButtons = new List<GameObject>();
     
     
-    public List<Country> visitedCountries = new List<Country>();
     public Location currentLocation;
     public Country currentCountry;
 
@@ -101,8 +102,11 @@ public class Main : MonoBehaviour
     public int startLocation;
     public int optionCount;
     public float buttonSpacing;
+    public int quizLength;
 
     Camera mainCamera;
+    int correctAnswers = 0;
+    
 
     IEnumerator LoadPanoramas()
     {
@@ -249,12 +253,39 @@ public class Main : MonoBehaviour
 
         //loadLocation(locations[startLocation]);
         //loadUnvisitedCountry();
-        loadMenu();
+        loadStartMenu();
     }
 
-    void loadMenu()
+    void loadStartMenu()
     {
         topBox.SetActive(true);
+        topBox.GetComponentInChildren<TMP_Text>().text = "Matkalippu";
+
+        startButton.SetActive(true);
+        startButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
+
+        setSkybox(menuPanorama);
+
+        quizCountries.Clear();
+
+        List<Country> countryPool = new List<Country>(countries);
+        for (int i = 0; i < quizLength; i++)
+        {
+            int countryIndex = UnityEngine.Random.Range(0, countryPool.Count);
+            Country countryToAdd = countryPool[countryIndex];
+            quizCountries.Add(countryToAdd);
+
+            countryPool.Remove(countryToAdd);
+        }
+
+        correctAnswers = 0;
+    }
+
+    void loadEndMenu()
+    {
+        topBox.SetActive(true);
+        topBox.GetComponentInChildren<TMP_Text>().text = correctAnswers + "/" + quizLength + " correct answers";
+
         startButton.SetActive(true);
         startButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
 
@@ -269,17 +300,15 @@ public class Main : MonoBehaviour
 
     void loadUnvisitedCountry()
     {
-        foreach (Country country in countries)
+        if (quizCountries.Count <= 0)
         {
-            if (!visitedCountries.Contains(country))
-            {
-                loadLocation(country.locations[0]);
-                visitedCountries.Add(country);
-                currentCountry = country;
-                break;
-            }
+            loadEndMenu();
+            return;
         }
 
+        currentCountry = quizCountries[0];
+        quizCountries.Remove(currentCountry);
+        loadLocation(currentCountry.locations[0]);
 
         //clear stuff
         continueButton.SetActive(false);
@@ -338,6 +367,8 @@ public class Main : MonoBehaviour
 
         if (chosenCountry == currentCountry)
         {
+            correctAnswers++;
+
             float tableHeight = buttonSpacing * 3;
 
             topBox.GetComponentInChildren<TMP_Text>().text = "Oikein!";
