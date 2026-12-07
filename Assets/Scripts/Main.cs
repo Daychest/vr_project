@@ -60,15 +60,25 @@ public class StreetViewValues
 
 public class Main : MonoBehaviour
 {
+    //Initialize stuff
     public TextMeshPro debugText;
 
     public GameObject interactor;
     public Material skyboxMaterial;
     public GameObject ringObject;
     public GameObject player;
+    public GameObject table;
+    public GameObject topBox;
+    public GameObject countryButtonObject;
+
+
     public List<Country> countries= new List<Country>();
+    public List<GameObject> countryButtons= new List<GameObject>();
+    
+    
     public List<Country> visitedCountries = new List<Country>();
     public Location currentLocation;
+    public Country currentCountry;
 
     public List<GameObject> rings = new List<GameObject>();
 
@@ -81,6 +91,8 @@ public class Main : MonoBehaviour
     public float distanceMultiplier;
 
     public int startLocation;
+    public int optionCount;
+    public float buttonSpacing;
 
     Camera mainCamera;
 
@@ -235,9 +247,52 @@ public class Main : MonoBehaviour
             {
                 loadLocation(country.locations[0]);
                 visitedCountries.Add(country);
-                return;
+                currentCountry = country;
+                break;
             }
         }
+
+
+        //clear stuff
+        foreach (GameObject countryButton in countryButtons)
+        {
+            Destroy(countryButton);
+        }
+        countryButtons.Clear();
+
+        //create stuff
+        topBox.GetComponentInChildren<TMP_Text>().text = "Missä maassa olet?";
+
+        float tableHeight = (1 + optionCount) * buttonSpacing;
+        topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
+
+        List<Country> potentialCountries = new List<Country>(countries);
+        potentialCountries.Remove(currentCountry);
+
+        for (int i = 0; i < optionCount; i++)
+        {
+            GameObject countryButton = Instantiate(countryButtonObject);
+            countryButtons.Add(countryButton);
+            countryButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing * (i + 1), 0);
+             
+            Debug.Log("BEFORE " + potentialCountries.Count);
+
+            int countryIndex = UnityEngine.Random.Range(0, potentialCountries.Count - 1);
+            Country chosenCountry = potentialCountries[countryIndex];
+            setCountryButtonCountry(countryButton, chosenCountry);
+            potentialCountries.Remove(chosenCountry);
+
+            Debug.Log("After " + potentialCountries.Count);
+        }
+
+        int correctButtonIndex = UnityEngine.Random.Range(0, optionCount - 1);
+        GameObject correctButton = countryButtons[correctButtonIndex];
+        setCountryButtonCountry(correctButton, currentCountry);
+    }
+
+    void setCountryButtonCountry(GameObject countryButton, Country country)
+    {
+        countryButton.GetComponentInChildren<TMP_Text>().text = country.name;
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
