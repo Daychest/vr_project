@@ -326,6 +326,36 @@ public class Main : MonoBehaviour
             continueButton.transform.position = topBox.transform.position - new Vector3(0, 2 * buttonSpacing, 0);
             continueButton.GetComponentInChildren<Interaction>().interactFunction = continueButtonInteract;
         }
+        else
+        {
+            float tableHeight = buttonSpacing * 4;
+
+            topBox.GetComponentInChildren<TMP_Text>().text = "Oikea vastaus: " + currentCountry.name;
+            topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
+
+            countryButton.transform.position = topBox.transform.position - new Vector3(0, 1 * buttonSpacing, 0);
+            Destroy(countryButton.GetComponentInChildren<Interaction>());
+
+            foreach (GameObject countryButtonIter in countryButtons)
+            {
+                if (countryButtonIter.GetComponent<CountryButton>().country == currentCountry)
+                {
+                    countryButtonIter.transform.position = topBox.transform.position - new Vector3(0, 2 * buttonSpacing, 0);
+                    Destroy(countryButtonIter.GetComponentInChildren<Interaction>());
+                }
+                else
+                {
+                    if (countryButtonIter != countryButton)
+                    {
+                        Destroy(countryButtonIter);
+                    }
+                }
+            }
+
+            continueButton.SetActive(true);
+            continueButton.transform.position = topBox.transform.position - new Vector3(0, 3 * buttonSpacing, 0);
+            continueButton.GetComponentInChildren<Interaction>().interactFunction = continueButtonInteract;
+        }
     }
 
     void continueButtonInteract(GameObject continueButtonBox)
