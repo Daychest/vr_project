@@ -250,8 +250,6 @@ public class Main : MonoBehaviour
                 bool countryInList = false;
                 foreach (Country country in countries)
                 {
-                    debugText.text = countryName + "\n" + country.folderName;
-
                     if (country.folderName == countryName)
                     {
                         locationCountry = country;

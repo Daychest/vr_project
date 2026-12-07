@@ -136,7 +136,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!114 &160055512
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -415,7 +415,7 @@ MonoBehaviour:
   startLocation: 0
   optionCount: 3
   buttonSpacing: 0.8
-  quizLength: 10
+  quizLength: 5
   markerSize: 0
   markerExpandedSize: 0
   references:
