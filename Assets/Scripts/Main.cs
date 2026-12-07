@@ -200,6 +200,8 @@ public class Main : MonoBehaviour
                 System.StringSplitOptions.RemoveEmptyEntries);
         }
 
+        debugText.text = panoramaFiles.Length + "\n" + panoramaFiles[0];
+
         foreach (string file in panoramaFiles)
         {
             string fileName = Path.GetFileNameWithoutExtension(file);
