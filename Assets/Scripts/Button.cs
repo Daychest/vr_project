@@ -7,6 +7,7 @@ public class Button : MonoBehaviour
     public GameObject buttonVisual;
     public GameObject hitbox;
     public GameObject flag;
+    public GameObject marker;
     public GameObject correct;
     public GameObject wrong;
     public TMP_Text text;

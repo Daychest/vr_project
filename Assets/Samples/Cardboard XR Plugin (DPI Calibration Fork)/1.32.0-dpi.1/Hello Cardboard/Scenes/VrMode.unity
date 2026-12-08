@@ -393,7 +393,6 @@ MonoBehaviour:
   buttons: []
   buttonStates: []
   newButtons: []
-  buttonTransitions: []
   state:
     buttonCount: 3
     currentLocation:
@@ -416,6 +415,46 @@ MonoBehaviour:
     exposureInAnimation: 0
     exposureDarkening: 0
     exposure: 1
+    correctOption:
+      thingType: 0
+      hasScaling: 0
+      targetScale: 1
+      gameObject: {fileID: 0}
+      rotationOffset: 0
+      targetRotationOffset: 0
+      inRotation: 0
+      markerInAnimation: 0
+      buttonPos: 0
+      buttonType: 0
+      deleteAtRotationEnd: 0
+      delete: 0
+      country:
+        displayName: 
+        folderName: 
+        flagTexture: {fileID: 0}
+        locations: []
+      timerType: 0
+      timer: 0
+    chosenOption:
+      thingType: 0
+      hasScaling: 0
+      targetScale: 1
+      gameObject: {fileID: 0}
+      rotationOffset: 0
+      targetRotationOffset: 0
+      inRotation: 0
+      markerInAnimation: 0
+      buttonPos: 0
+      buttonType: 0
+      deleteAtRotationEnd: 0
+      delete: 0
+      country:
+        displayName: 
+        folderName: 
+        flagTexture: {fileID: 0}
+        locations: []
+      timerType: 0
+      timer: 0
   rings: []
   things: []
   debugRotationSpeed: 30
@@ -429,13 +468,13 @@ MonoBehaviour:
   expandedButtonScale: 1.1
   expandedRingScale: 1.5
   expansionSpeed: 5
+  markerAnimationSpeed: 10
   rotationSpeed: 10
-  exposureSpeed: 5
+  exposureSpeed: 2
   rotationSnapBound: 1
-  positionSnapBound: 0.01
-  exposureSnapBound: 0.01
-  markerSize: 0
-  markerExpandedSize: 0
+  scalingSnapBound: 0.01
+  markerSize: 0.1
+  markerAnimationDelay: 0.5
   references:
     version: 2
     RefIds: []
