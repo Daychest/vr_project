@@ -112,6 +112,7 @@ public class Thing
     public Country country = null;
     public TimerType timerType;
     public float timer = 0;
+    public Location targetLocation = null;
 }
 
 [System.Serializable]
@@ -709,11 +710,13 @@ public class Main : MonoBehaviour
 
     void deleteRings()
     {
-        foreach (GameObject ring in rings)
+        foreach (Thing thing in things)
         {
-            Destroy(ring);
+            if (thing.thingType == ThingType.RING)
+            {
+                deleteThing(thing);
+            }
         }
-        rings.Clear();
     }
 
     public void loadLocation(Location location)
@@ -726,18 +729,29 @@ public class Main : MonoBehaviour
 
         foreach (Connection connection in location.connections)
         {
-            GameObject ring = Instantiate(ringObject);
-            ring.GetComponent<Ring>().interactor = interactor;
-
             Vector2 rotatedOffset = RotateVector2(connection.offset, -location.streetViewValues.rotation);
             rotatedOffset = RotateVector2(rotatedOffset, rotationAngle);
-            ring.transform.position = new Vector3(rotatedOffset.x, ringHeight, rotatedOffset.y);
 
-            lookAwayFrom(ring.transform, player.transform);
-            ring.GetComponent<Interaction>().interactFunction = ringInteract;
-            ring.GetComponent<Ring>().targetLocation = connection.location;
-            rings.Add(ring);
+            createRing(new Vector3(rotatedOffset.x, ringHeight, rotatedOffset.y), connection.location);
         }
+    }
+
+    public void createRing(Vector3 position, Location targetLocation)
+    {
+        Thing ring = new Thing();
+        things.Add(ring);
+
+        ring.thingType = ThingType.RING;
+        ring.hasScaling = true;
+
+        ring.gameObject = Instantiate(ringObject);
+        ring.gameObject.transform.position = position;
+        lookAwayFrom(ring.gameObject.transform, interactor.transform);
+
+        ring.targetLocation = targetLocation;
+
+        ring.gameObject.GetComponent<Interaction>().interactFunction = thingInteraction;
+        ring.gameObject.GetComponent<ThingScript>().thing = ring;
     }
 
     public void lookAwayFrom(Transform modifiable, Transform target)
@@ -850,35 +864,43 @@ public class Main : MonoBehaviour
     {
         Thing interactedThing = gameObject.GetComponent<ThingScript>().thing;
 
-        if (interactedThing.buttonType == ButtonType.START)
+        if (interactedThing.thingType == ThingType.BUTTON)
         {
-            resetGame();
-            goToNextCountry();
+            if (interactedThing.buttonType == ButtonType.START)
+            {
+                resetGame();
+                goToNextCountry();
+            }
+
+            if (interactedThing.buttonType == ButtonType.NEXT)
+            {
+                goToNextCountry();
+            }
+
+            if (interactedThing.buttonType == ButtonType.COUNTRY)
+            {
+                disableButtonInteractions();
+
+                state.chosenOption = interactedThing;
+
+                if (interactedThing.country == state.currentCountry)
+                {
+                    state.correctAnswers++;
+                    activateMarker(interactedThing, true);
+                    createTimer(markerAnimationDelay, TimerType.CORRECT_ANSWER_RESULTS);
+                }
+                else
+                {
+                    activateMarker(interactedThing, false);
+                    createTimer(markerAnimationDelay, TimerType.SECOND_MARKER);
+                    createTimer(markerAnimationDelay * 2, TimerType.WRONG_ANSWER_RESULTS);
+                }
+            }
         }
 
-        if (interactedThing.buttonType == ButtonType.NEXT)
+        if (interactedThing.thingType == ThingType.RING)
         {
-            goToNextCountry();
-        }
-
-        if (interactedThing.buttonType == ButtonType.COUNTRY)
-        {
-            disableButtonInteractions();
-
-            state.chosenOption = interactedThing;
-
-            if (interactedThing.country == state.currentCountry)
-            {
-                state.correctAnswers++;
-                activateMarker(interactedThing, true);
-                createTimer(markerAnimationDelay, TimerType.CORRECT_ANSWER_RESULTS);
-            }
-            else
-            {
-                activateMarker(interactedThing, false);
-                createTimer(markerAnimationDelay, TimerType.SECOND_MARKER);
-                createTimer(markerAnimationDelay * 2, TimerType.WRONG_ANSWER_RESULTS);
-            }
+            loadLocation(interactedThing.targetLocation);
         }
     }
 
@@ -989,6 +1011,11 @@ public class Main : MonoBehaviour
         for (int thingIndex = 0; thingIndex < thingCount; thingIndex++)
         {
             Thing thing = things[thingIndex];
+
+            if (thing.delete)
+            {
+                continue;
+            }
 
             if (thing.thingType == ThingType.BUTTON)
             {
