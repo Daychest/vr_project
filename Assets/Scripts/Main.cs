@@ -129,10 +129,13 @@ public class Thing
 [System.Serializable]
 public class State
 {
-    public float buttonCount;
+    public float buttonCount = 3;
     public Location currentLocation;
     public Country currentCountry;
     public Texture2D currentPanorama;
+    public bool exposureInAnimation = false;
+    public bool exposureDarkening = false;
+    public float exposure = 1;
 }
 
 public class Main : MonoBehaviour
@@ -164,7 +167,7 @@ public class Main : MonoBehaviour
     public List<GameObject> newButtons = new List<GameObject>();
     public List<ButtonTransition> buttonTransitions = new List<ButtonTransition>();
 
-    public State state;
+    public State state = new State();
     
     
     
@@ -188,8 +191,10 @@ public class Main : MonoBehaviour
     public float expandedRingScale;
     public float expansionSpeed;
     public float rotationSpeed;
+    public float exposureSpeed;
     public float rotationSnapBound;
     public float positionSnapBound;
+    public float exposureSnapBound;
 
 
     Camera mainCamera;
@@ -540,37 +545,6 @@ public class Main : MonoBehaviour
         }
     }
 
-    //void setRoomState(RoomState roomState)
-    //{
-    //    setSkybox(roomState.panorama);
-
-    //    int buttonCount = roomState.buttonStates.Count;
-    //    Vector3 topButtonPosition = table.transform.position + new Vector3(0, buttonCount * buttonSpacing / 2, 0);
-
-    //    for (int buttonStateIndex = 0; buttonStateIndex < buttonCount; buttonStateIndex++)
-    //    {
-    //        ButtonState buttonState = roomState.buttonStates[buttonStateIndex];
-    //        foreach (GameObject oldButton in buttons)
-    //        {
-    //            if (roomState.slideCountryButtons)
-    //            {
-    //                if (oldButton.GetComponent<Button>().country == buttonState.country)
-    //                {
-    //                    ButtonTransition buttonTransition = new ButtonTransition();
-    //                    buttonTransition.targetPosition = topButtonPosition - new Vector3(0, buttonSpacing * buttonStateIndex, 0);
-    //                    buttonTransitions.Add(buttonTransition);
-    //                    buttons.Remove(oldButton);
-    //                }
-    //            }         
-    //        }
-
-
-
-    //        GameObject button = Instantiate(buttonObject);
-            
-    //    }
-    //}
-
     void handleRaycastInteraction()
     {
         Ray ray = mainCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
@@ -596,35 +570,6 @@ public class Main : MonoBehaviour
                 }
             }
         }
-    }
-
-    void updateAnimations()
-    {
-        foreach (ButtonState buttonState in buttonStates)
-        {
-            Button buttonScript = buttonState.button.GetComponent<Button>();
-
-            buttonScript.buttonVisual.transform.localScale = Vector3.Lerp(buttonScript.buttonVisual.transform.localScale,
-                Vector3.one * buttonState.targetScale, expansionSpeed * Time.deltaTime);
-
-            buttonState.targetScale = 1;
-        }
-
-
-
-
-        if (transitioning)
-        {
-            foreach (GameObject button in buttons)
-            {
-                int buttonIndex = buttons.IndexOf(button);
-                if (buttonIndex != -1)
-                {
-
-                }
-            }
-        }
-       
     }
 
     void continueButtonInteract(GameObject continueButtonBox)
@@ -728,6 +673,29 @@ public class Main : MonoBehaviour
 
         handleRaycastInteraction();
         updateThings();
+
+        if (state.exposureInAnimation)
+        {
+            if (state.exposureDarkening)
+            {
+                state.exposure = Mathf.Max(state.exposure - Time.deltaTime * exposureSpeed, 0);
+                if (state.exposure == 0)
+                {
+                    state.exposureDarkening = false;
+                    loadLocation(state.currentCountry.locations[0]);
+                }
+            }
+            else
+            {
+                state.exposure = Mathf.Min(state.exposure + Time.deltaTime * exposureSpeed, 1);
+                if (state.exposure == 1)
+                {
+                    state.exposureInAnimation = false;
+                }
+            }
+            skyboxMaterial.SetFloat("_Exposure", state.exposure);
+        }
+        
     }
 
     public void loadLocation(Location location)
@@ -785,13 +753,6 @@ public class Main : MonoBehaviour
 
         // Update reflections
         DynamicGI.UpdateEnvironment();
-    }
-
-    void unflipButton(Thing button)
-    {
-        button.inAnimation = true;
-        button.targetRotationOffset = -180;
-        button.deleteAtRotationEnd = true;
     }
 
     Thing createButton(int pos, ButtonType buttonType)
@@ -860,13 +821,20 @@ public class Main : MonoBehaviour
         thing.gameObject.GetComponentInChildren<TMP_Text>().text = text;
     }
 
-    void unflipAllButtons()
+    void flipButtonAway(Thing button)
+    {
+        button.inAnimation = true;
+        button.targetRotationOffset = -180;
+        button.deleteAtRotationEnd = true;
+    }
+
+    void flipAllButtonsAway()
     {
         foreach (Thing thing in things)
         {
             if (thing.thingType == ThingType.BUTTON)
             {
-                unflipButton(thing);
+                flipButtonAway(thing);
             }
         }
     }
@@ -876,7 +844,11 @@ public class Main : MonoBehaviour
         Thing interactedThing = gameObject.GetComponent<ThingScript>().thing;
         if (interactedThing.buttonType == ButtonType.START)
         {
-            unflipAllButtons();
+            state.currentCountry = countries[0];
+            state.exposureInAnimation = true;
+            state.exposureDarkening = true;
+
+            flipAllButtonsAway();
 
             createTextButton(0, "Missä maassa olet?");
             createCountryButton(1, countries[0]);

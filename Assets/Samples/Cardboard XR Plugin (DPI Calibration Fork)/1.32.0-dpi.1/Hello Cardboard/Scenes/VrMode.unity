@@ -394,23 +394,28 @@ MonoBehaviour:
   buttonStates: []
   newButtons: []
   buttonTransitions: []
-  currentLocation:
-    panorama: {fileID: 0}
-    fileName: 
-    connections: []
-    streetViewValues:
-      latitude: 0
-      longitude: 0
-      fov: 0
-      heading: 0
-      pitch: 0
-      rotation: 0
-  currentCountry:
-    displayName: 
-    folderName: 
-    flagTexture: {fileID: 0}
-    locations: []
-  currentPanorama: {fileID: 0}
+  state:
+    buttonCount: 3
+    currentLocation:
+      panorama: {fileID: 0}
+      fileName: 
+      connections: []
+      streetViewValues:
+        latitude: 0
+        longitude: 0
+        fov: 0
+        heading: 0
+        pitch: 0
+        rotation: 0
+    currentCountry:
+      displayName: 
+      folderName: 
+      flagTexture: {fileID: 0}
+      locations: []
+    currentPanorama: {fileID: 0}
+    exposureInAnimation: 0
+    exposureDarkening: 0
+    exposure: 1
   rings: []
   things: []
   debugRotationSpeed: 30
@@ -424,8 +429,11 @@ MonoBehaviour:
   expandedButtonScale: 1.1
   expandedRingScale: 1.5
   expansionSpeed: 5
+  rotationSpeed: 10
+  exposureSpeed: 5
   rotationSnapBound: 1
   positionSnapBound: 0.01
+  exposureSnapBound: 0.01
   markerSize: 0
   markerExpandedSize: 0
   references:
