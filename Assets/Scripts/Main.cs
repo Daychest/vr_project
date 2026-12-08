@@ -77,24 +77,6 @@ public class ButtonState
 }
 
 [System.Serializable]
-public enum ThingType
-{
-    BUTTON, PANORAMA, RING
-}
-
-[System.Serializable]
-public class Thing
-{
-    public ThingType thingType;
-    public bool hasScaling = false;
-    public float targetScale = 1;
-    public GameObject gameObject = null;
-    public float rotationOffset = 0;
-    public float targetRotationOffset = 0;
-    public bool inAnimation = false;
-}
-
-[System.Serializable]
 public class RoomState
 {
     public List<ButtonState> buttonStates;
@@ -113,6 +95,44 @@ public class ButtonTransition
     GameObject button;
     public float targetAngle;
     public Vector3 targetPosition;
+}
+
+[System.Serializable]
+public enum ThingType
+{
+    BUTTON, PANORAMA, RING
+}
+
+[System.Serializable]
+public enum ButtonType
+{
+    TEXT, START, COUNTRY, NEXT
+}
+
+[System.Serializable]
+public class Thing
+{
+    public ThingType thingType;
+    public bool hasScaling = false;
+    public float targetScale = 1;
+    public GameObject gameObject = null;
+    public float rotationOffset = 0;
+    public float targetRotationOffset = 0;
+    public bool inAnimation = false;
+    public int buttonPos = 0;
+    public ButtonType buttonType = ButtonType.TEXT;
+    public bool deleteAtRotationEnd = false;
+    public bool delete = false;
+    public Country country;
+}
+
+[System.Serializable]
+public class State
+{
+    public float buttonCount;
+    public Location currentLocation;
+    public Country currentCountry;
+    public Texture2D currentPanorama;
 }
 
 public class Main : MonoBehaviour
@@ -143,11 +163,11 @@ public class Main : MonoBehaviour
     public List<ButtonState> buttonStates = new List<ButtonState>();
     public List<GameObject> newButtons = new List<GameObject>();
     public List<ButtonTransition> buttonTransitions = new List<ButtonTransition>();
+
+    public State state;
     
     
-    public Location currentLocation;
-    public Country currentCountry;
-    public Texture2D currentPanorama;
+    
 
     public List<GameObject> rings = new List<GameObject>();
     public List<Thing> things = new List<Thing>();
@@ -322,32 +342,7 @@ public class Main : MonoBehaviour
         loadStartMenu();
     }
 
-    void loadStartMenu()
-    {
-        setSkybox(menuPanorama);
-
-        //float tableHeight = 2 * buttonSpacing;
-        //topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
-        //startButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
-
-        //topBox.SetActive(true);
-        //topBox.GetComponentInChildren<TMP_Text>().text = "Matkalippu";
-
-        //startButton.SetActive(true);
-        //startButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
-
-        Thing newThing = new Thing();
-        newThing.thingType = ThingType.BUTTON;
-        newThing.hasScaling = true;
-        newThing.inAnimation = true;
-        newThing.rotationOffset = 180;
-        newThing.targetRotationOffset = 0;
-        things.Add(newThing);
-
-        newThing.gameObject = Instantiate(buttonObject);
-        newThing.gameObject.GetComponentInChildren<ThingScript>().thing = newThing;
-        
-    }
+    
 
     void resetGame()
     {
@@ -422,9 +417,9 @@ public class Main : MonoBehaviour
             return;
         }
 
-        currentCountry = quizCountries[0];
-        quizCountries.Remove(currentCountry);
-        loadLocation(currentCountry.locations[0]);
+        state.currentCountry = quizCountries[0];
+        quizCountries.Remove(state.currentCountry);
+        loadLocation(state.currentCountry.locations[0]);
 
         //clear stuff
         continueButton.SetActive(false);
@@ -447,7 +442,7 @@ public class Main : MonoBehaviour
         topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
 
         List<Country> potentialCountries = new List<Country>(countries);
-        potentialCountries.Remove(currentCountry);
+        potentialCountries.Remove(state.currentCountry);
 
         for (int i = 0; i < optionCount; i++)
         {
@@ -465,7 +460,7 @@ public class Main : MonoBehaviour
 
         int correctButtonIndex = UnityEngine.Random.Range(0, optionCount);
         GameObject correctButton = countryButtons[correctButtonIndex];
-        setCountryButtonCountry(correctButton, currentCountry);
+        setCountryButtonCountry(correctButton, state.currentCountry);
     }
 
     void setCountryButtonCountry(GameObject countryButton, Country country)
@@ -486,7 +481,7 @@ public class Main : MonoBehaviour
         GameObject countryButton = countryButtonBox.transform.parent.gameObject;
         Country chosenCountry = countryButton.GetComponent<CountryButton>().country;
 
-        if (chosenCountry == currentCountry)
+        if (chosenCountry == state.currentCountry)
         {
             correctAnswers++;
 
@@ -515,7 +510,7 @@ public class Main : MonoBehaviour
         {
             float tableHeight = buttonSpacing * 4;
 
-            topBox.GetComponentInChildren<TMP_Text>().text = "Oikea vastaus: " + currentCountry.displayName;
+            topBox.GetComponentInChildren<TMP_Text>().text = "Oikea vastaus: " + state.currentCountry.displayName;
             topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
 
             countryButton.transform.position = topBox.transform.position - new Vector3(0, 1 * buttonSpacing, 0);
@@ -524,7 +519,7 @@ public class Main : MonoBehaviour
 
             foreach (GameObject countryButtonIter in countryButtons)
             {
-                if (countryButtonIter.GetComponent<CountryButton>().country == currentCountry)
+                if (countryButtonIter.GetComponent<CountryButton>().country == state.currentCountry)
                 {
                     countryButtonIter.transform.position = topBox.transform.position - new Vector3(0, 2 * buttonSpacing, 0);
                     Destroy(countryButtonIter.GetComponentInChildren<Interaction>());
@@ -582,7 +577,7 @@ public class Main : MonoBehaviour
 
         if (Physics.Raycast(ray, out RaycastHit hit, 100f, interactionLayer))
         {
-            Debug.Log("Hit: " + hit.collider.gameObject.name);
+            //Debug.Log("Hit: " + hit.collider.gameObject.name);
             GameObject hitObject = hit.collider.gameObject;
 
             ThingScript thingScript = hitObject.GetComponent<ThingScript>();
@@ -701,7 +696,7 @@ public class Main : MonoBehaviour
         if (Keyboard.current != null &&
             Keyboard.current.spaceKey.wasPressedThisFrame)
         {
-            loadLocation(currentLocation);
+            loadLocation(state.currentLocation);
         }
         if (Keyboard.current.nKey.wasPressedThisFrame)
         {
@@ -737,7 +732,7 @@ public class Main : MonoBehaviour
 
     public void loadLocation(Location location)
     {
-        currentLocation = location;
+        state.currentLocation = location;
 
         setSkybox(location.panorama);
 
@@ -784,12 +779,135 @@ public class Main : MonoBehaviour
 
     public void setSkybox(Texture2D panorama)
     {
-        currentPanorama = panorama;   
+        state.currentPanorama = panorama;   
         skyboxMaterial.SetTexture("_MainTex", panorama);
         RenderSettings.skybox = skyboxMaterial;
 
         // Update reflections
         DynamicGI.UpdateEnvironment();
+    }
+
+    void unflipButton(Thing button)
+    {
+        button.inAnimation = true;
+        button.targetRotationOffset = -180;
+        button.deleteAtRotationEnd = true;
+    }
+
+    Thing createButton(int pos, ButtonType buttonType)
+    {
+        Thing thing = new Thing();
+        thing.thingType = ThingType.BUTTON;
+        thing.hasScaling = true;
+        thing.inAnimation = true;
+        thing.rotationOffset = 180;
+        thing.targetRotationOffset = 0;
+        thing.buttonPos = pos;
+        thing.buttonType = buttonType;
+        things.Add(thing);
+
+        thing.gameObject = Instantiate(buttonObject);
+        thing.gameObject.GetComponentInChildren<ThingScript>().thing = thing;
+        thing.gameObject.GetComponentInChildren<Interaction>().interactFunction = thingInteraction;
+
+        Button buttonScript = thing.gameObject.GetComponent<Button>();
+
+        foreach (GameObject gameObject in buttonScript.countryButtonObjects)
+        {
+            gameObject.SetActive(buttonType == ButtonType.COUNTRY);
+        }
+
+        foreach (GameObject gameObject in buttonScript.textButtonObjects)
+        {
+            gameObject.SetActive(buttonType != ButtonType.COUNTRY);
+        }
+
+        if (buttonType == ButtonType.TEXT)
+        {
+            buttonScript.hitbox.SetActive(false);
+        }
+
+        return thing;
+    }
+
+    Thing createCountryButton(int pos, Country country)
+    {
+        Thing thing = createButton(pos, ButtonType.COUNTRY);
+        thing.country = country;
+
+        Button buttonScript = thing.gameObject.GetComponent<Button>();
+
+        Material flagMaterial = new Material(Shader.Find("Unlit/Transparent"));
+        flagMaterial.mainTexture = country.flagTexture;
+
+        GameObject flag = buttonScript.flag;
+        flag.GetComponent<MeshRenderer>().material = flagMaterial;
+
+        buttonScript.countryText.text = country.displayName;
+
+        return thing;
+    }
+
+    Thing createTextButton(int pos, string text)
+    {
+        Thing thing = createButton(pos, ButtonType.TEXT);
+        setButtonText(thing, text);
+        return thing;
+    }
+
+    void setButtonText(Thing thing, string text)
+    {
+        thing.gameObject.GetComponentInChildren<TMP_Text>().text = text;
+    }
+
+    void unflipAllButtons()
+    {
+        foreach (Thing thing in things)
+        {
+            if (thing.thingType == ThingType.BUTTON)
+            {
+                unflipButton(thing);
+            }
+        }
+    }
+
+    void thingInteraction(GameObject gameObject)
+    {
+        Thing interactedThing = gameObject.GetComponent<ThingScript>().thing;
+        if (interactedThing.buttonType == ButtonType.START)
+        {
+            unflipAllButtons();
+
+            createTextButton(0, "Missä maassa olet?");
+            createCountryButton(1, countries[0]);
+        }
+    }
+
+    void loadStartMenu()
+    {
+        setSkybox(menuPanorama);
+
+        //float tableHeight = 2 * buttonSpacing;
+        //topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
+        //startButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
+
+        //topBox.SetActive(true);
+        //topBox.GetComponentInChildren<TMP_Text>().text = "Matkalippu";
+
+        //startButton.SetActive(true);
+        //startButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
+
+        Thing button1 = createButton(0, ButtonType.TEXT);
+        setButtonText(button1, "Matkalippu");
+
+        Thing button2 = createButton(1, ButtonType.START);
+        setButtonText(button2, "Aloita");
+    }
+
+    public void deleteThing(Thing thing)
+    {
+        Destroy(thing.gameObject);
+        thing.delete = true;
     }
 
     public void updateThings()
@@ -800,7 +918,11 @@ public class Main : MonoBehaviour
             {
                 Button buttonScript = thing.gameObject.GetComponent<Button>();
 
-                thing.gameObject.transform.position = table.transform.position;
+                Vector3 topButtonPos = table.transform.position + new Vector3(0, state.buttonCount * buttonSpacing / 2, 0);
+
+                thing.gameObject.transform.position = topButtonPos - new Vector3(0, thing.buttonPos * buttonSpacing, 0);
+
+
                 lookAwayFrom(thing.gameObject.transform, mainCamera.transform);
 
                 if (thing.inAnimation)
@@ -809,6 +931,11 @@ public class Main : MonoBehaviour
                     {
                         thing.rotationOffset = thing.targetRotationOffset;
                         thing.inAnimation = false;
+
+                        if (thing.deleteAtRotationEnd)
+                        {
+                            deleteThing(thing);
+                        }
                     }
 
                     thing.rotationOffset = Mathf.Lerp(thing.rotationOffset, thing.targetRotationOffset, Time.deltaTime * rotationSpeed);
@@ -851,5 +978,7 @@ public class Main : MonoBehaviour
                 thing.targetScale = 1;
             }
         }
+
+        things.RemoveAll(thing => thing.delete == true);
     }
 }
