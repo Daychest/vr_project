@@ -455,6 +455,7 @@ MonoBehaviour:
         locations: []
       timerType: 0
       timer: 0
+    correctAnswers: 0
   rings: []
   things: []
   debugRotationSpeed: 30

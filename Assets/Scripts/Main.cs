@@ -126,6 +126,7 @@ public class State
     public float exposure = 1;
     public Thing correctOption;
     public Thing chosenOption;
+    public int correctAnswers = 0;
 }
 
 public class Main : MonoBehaviour
@@ -187,11 +188,7 @@ public class Main : MonoBehaviour
     public float markerSize;
     public float markerAnimationDelay;
 
-
     Camera mainCamera;
-    int correctAnswers = 0;
-    bool transitioning = false;
-
 
     IEnumerator LoadPanoramas()
     {
@@ -357,42 +354,57 @@ public class Main : MonoBehaviour
             countryPool.Remove(countryToAdd);
         }
 
-        correctAnswers = 0;
+        state.correctAnswers = 0;
     }
 
     void loadEndMenu()
     {
-        foreach (GameObject ring in rings)
-        {
-            Destroy(ring);
-        }
-        rings.Clear();
+        startCountryTransition(null);
 
-        float tableHeight = 2 * buttonSpacing;
-        topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
-        restartButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
+        flipAllButtonsAway();
 
-        continueButton.SetActive(false);
 
-        foreach (GameObject countryButton in countryButtons)
-        {
-            Destroy(countryButton);
-        }
-        countryButtons.Clear();
 
-        string endText = correctAnswers + "/" + quizLength + " arvattu oikein";
-        if (correctAnswers == quizLength)
+
+
+
+        //foreach (GameObject ring in rings)
+        //{
+        //    Destroy(ring);
+        //}
+        //rings.Clear();
+
+        //float tableHeight = 2 * buttonSpacing;
+        //topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
+        //restartButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
+
+        //continueButton.SetActive(false);
+
+        //foreach (GameObject countryButton in countryButtons)
+        //{
+        //    Destroy(countryButton);
+        //}
+        //countryButtons.Clear();
+
+        string endText = state.correctAnswers + "/" + quizLength + " maata oikein";
+        if (state.correctAnswers == quizLength)
         {
             endText += ". Hienoa!";
         }
 
-        topBox.SetActive(true);
-        topBox.GetComponentInChildren<TMP_Text>().text = endText;
+        Thing topButton = createButton(0, ButtonType.TEXT);
+        setButtonText(topButton, endText);
 
-        restartButton.SetActive(true);
-        restartButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
+        Thing restartButton = createButton(1, ButtonType.START);
+        setButtonText(restartButton, "Uudelleen");
 
-        setSkybox(menuPanorama);
+        //topBox.SetActive(true);
+        //topBox.GetComponentInChildren<TMP_Text>().text = endText;
+
+        //restartButton.SetActive(true);
+        //restartButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
+
+        //setSkybox(menuPanorama);
     }
 
     void startButtonInteract(GameObject startButtonBox)
@@ -477,7 +489,7 @@ public class Main : MonoBehaviour
 
         if (chosenCountry == state.currentCountry)
         {
-            correctAnswers++;
+            state.correctAnswers++;
 
             float tableHeight = buttonSpacing * 3;
 
@@ -668,7 +680,16 @@ public class Main : MonoBehaviour
                 if (state.exposure == 0)
                 {
                     state.exposureDarkening = false;
-                    loadLocation(state.currentCountry.locations[0]);
+
+                    if (state.currentCountry == null || state.currentCountry.locations.Count == 0)
+                    {
+                        deleteRings();
+                        setSkybox(menuPanorama);
+                    }
+                    else
+                    {
+                        loadLocation(state.currentCountry.locations[0]);
+                    }
                 }
             }
             else
@@ -683,17 +704,22 @@ public class Main : MonoBehaviour
         }
     }
 
+    void deleteRings()
+    {
+        foreach (GameObject ring in rings)
+        {
+            Destroy(ring);
+        }
+        rings.Clear();
+    }
+
     public void loadLocation(Location location)
     {
         state.currentLocation = location;
 
         setSkybox(location.panorama);
 
-        foreach (GameObject ring in rings)
-        {
-            Destroy(ring);
-        }
-        rings.Clear();
+        deleteRings();
 
         foreach (Connection connection in location.connections)
         {
@@ -840,6 +866,7 @@ public class Main : MonoBehaviour
 
             if (interactedThing.country == state.currentCountry)
             {
+                state.correctAnswers++;
                 activateMarker(interactedThing, true);
                 createTimer(markerAnimationDelay, TimerType.CORRECT_ANSWER_RESULTS);
             }
@@ -852,14 +879,24 @@ public class Main : MonoBehaviour
         }
     }
 
-    void goToNextCountry()
+    void startCountryTransition(Country country)
     {
-        flipAllButtonsAway();
-
         state.exposureInAnimation = true;
         state.exposureDarkening = true;
+        state.currentCountry = country;
+    }
 
-        state.currentCountry = quizCountries[0];
+    void goToNextCountry()
+    {
+        if (quizCountries.Count == 0)
+        {
+            loadEndMenu();
+            return;
+        }
+
+        flipAllButtonsAway();
+
+        startCountryTransition(quizCountries[0]);
         quizCountries.Remove(state.currentCountry);
 
         Thing topButton = createButton(0, ButtonType.TEXT);
@@ -915,7 +952,7 @@ public class Main : MonoBehaviour
         //startButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
 
         Thing button1 = createButton(0, ButtonType.TEXT);
-        setButtonText(button1, "Matkalippu");
+        setButtonText(button1, "° MATKALIPPU °");
 
         Thing button2 = createButton(1, ButtonType.START);
         setButtonText(button2, "Aloita");
