@@ -483,8 +483,8 @@ MonoBehaviour:
           pitch: 0
           rotation: 0
     correctAnswers: 0
-    tableRotation: -140
-    tableTargetRotation: -140
+    tableRotation: -80
+    tableTargetRotation: -80
   debugRotationSpeed: 30
   ringHeight: 1
   rotationAngle: 91
@@ -503,7 +503,7 @@ MonoBehaviour:
   markerSize: 0.1
   markerAnimationSpeed: 10
   markerAnimationDelay: 0.5
-  tableRotationDelay: 0.5
+  countryButtonShowDelay: 0.5
   references:
     version: 2
     RefIds: []

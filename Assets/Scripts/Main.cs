@@ -77,7 +77,7 @@ public enum ButtonType
 [System.Serializable]
 public enum TimerType
 {
-    SECOND_MARKER, CORRECT_ANSWER_RESULTS, WRONG_ANSWER_RESULTS, MOVE_TABLE
+    SECOND_MARKER, CORRECT_ANSWER_RESULTS, WRONG_ANSWER_RESULTS, SHOW_COUNTRY_BUTTONS
 }
 
 [System.Serializable]
@@ -114,8 +114,8 @@ public class State
     public Thing correctOption;
     public Thing chosenOption;
     public int correctAnswers = 0;
-    public float tableRotation = -140;
-    public float tableTargetRotation = -140;
+    public float tableRotation = -80;
+    public float tableTargetRotation = -80;
 }
 
 public class Main : MonoBehaviour
@@ -159,7 +159,7 @@ public class Main : MonoBehaviour
     public float markerSize;
     public float markerAnimationSpeed;
     public float markerAnimationDelay;
-    public float tableRotationDelay;
+    public float countryButtonShowDelay;
 
     Camera mainCamera;
 
@@ -167,6 +167,8 @@ public class Main : MonoBehaviour
     void Start()
     {
         mainCamera = Camera.main;
+        skyboxMaterial.SetFloat("_Rotation", 0);
+        skyboxMaterial.SetFloat("_Exposure", 1);
         StartCoroutine(LoadPanoramas());
     }
 
@@ -222,6 +224,7 @@ public class Main : MonoBehaviour
                     {
                         deleteRings();
                         setSkybox(menuPanorama);
+                        skyboxMaterial.SetFloat("_Rotation", 0);
                     }
                     else
                     {
@@ -519,16 +522,6 @@ public class Main : MonoBehaviour
 
     public void loadLocation(Location location)
     {
-        //float previousLocationRotation = 0;
-        //if (state.currentLocation != null)
-        //{
-        //    previousLocationRotation = state.currentLocation.streetViewValues.rotation;
-        //}
-        //float rotationFix = location.streetViewValues.rotation - previousLocationRotation;
-        //player.transform.localEulerAngles = player.transform.localEulerAngles + new Vector3(0, rotationFix, 0);
-        //state.tableRotation = state.tableRotation - rotationFix;
-
-
         state.currentLocation = location;
 
         setSkybox(location.panorama);
@@ -538,7 +531,6 @@ public class Main : MonoBehaviour
 
         foreach (Connection connection in location.connections)
         {
-            //Vector2 rotatedOffset = rotateVector2(connection.offset, -location.streetViewValues.rotation);
             Vector2 rotatedOffset = rotateVector2(connection.offset, rotationAngle);
 
             createRing(new Vector3(rotatedOffset.x, ringHeight, rotatedOffset.y), connection.location);
@@ -739,8 +731,6 @@ public class Main : MonoBehaviour
             return;
         }
 
-        flipAllButtonsAway();
-
         startCountryTransition(quizCountries[0]);
         quizCountries.Remove(state.currentCountry);
 
@@ -755,20 +745,9 @@ public class Main : MonoBehaviour
             }
         }
 
-        createTimer(tableRotationDelay, TimerType.MOVE_TABLE);
+        state.tableTargetRotation = getClosestNewAngle(state.tableTargetRotation, state.currentCountry.tableRotation);
 
-        Thing topButton = createButton(0, ButtonType.TEXT);
-        setButtonText(topButton, "Missä maassa olet?");
-
-        List<Country> optionCountries = getOptionCountries(state.currentCountry);
-        for (int i = 0; i < optionCountries.Count; i++)
-        {
-            Thing optionThing = createCountryButton(i + 1, optionCountries[i]);
-            if (optionThing.country == state.currentCountry)
-            {
-                state.correctOption = optionThing;
-            }
-        }
+        createTimer(countryButtonShowDelay, TimerType.SHOW_COUNTRY_BUTTONS);
     }
 
     List<Country> getOptionCountries(Country correctCountry)
@@ -945,9 +924,22 @@ public class Main : MonoBehaviour
                         setButtonText(nextButton, "Jatka");
                     }
 
-                    if (thing.timerType == TimerType.MOVE_TABLE)
+                    if (thing.timerType == TimerType.SHOW_COUNTRY_BUTTONS)
                     {
-                        state.tableTargetRotation = getClosestNewAngle(state.tableTargetRotation, state.currentCountry.tableRotation);
+                        flipAllButtonsAway();
+
+                        Thing topButton = createButton(0, ButtonType.TEXT);
+                        setButtonText(topButton, "Missä maassa olet?");
+
+                        List<Country> optionCountries = getOptionCountries(state.currentCountry);
+                        for (int i = 0; i < optionCountries.Count; i++)
+                        {
+                            Thing optionThing = createCountryButton(i + 1, optionCountries[i]);
+                            if (optionThing.country == state.currentCountry)
+                            {
+                                state.correctOption = optionThing;
+                            }
+                        }
                     }
                 }
             }
