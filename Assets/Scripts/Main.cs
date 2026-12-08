@@ -844,15 +844,48 @@ public class Main : MonoBehaviour
         Thing interactedThing = gameObject.GetComponent<ThingScript>().thing;
         if (interactedThing.buttonType == ButtonType.START)
         {
-            state.currentCountry = countries[0];
-            state.exposureInAnimation = true;
-            state.exposureDarkening = true;
+            resetGame();
 
             flipAllButtonsAway();
 
+            state.exposureInAnimation = true;
+            state.exposureDarkening = true;
+
+            state.currentCountry = quizCountries[0];
+            quizCountries.Remove(state.currentCountry);
+
             createTextButton(0, "Missä maassa olet?");
-            createCountryButton(1, countries[0]);
+
+            List<Country> optionCountries = getOptionCountries(state.currentCountry);
+            for (int i = 0; i < optionCountries.Count; i++)
+            {
+                createCountryButton(i + 1, optionCountries[i]);
+            }
         }
+    }
+
+    List<Country> getOptionCountries(Country correctCountry)
+    {
+        List<Country> optionCountries = new List<Country>();
+
+        List<Country> potentialOptionCountries = new List<Country>(countries);
+        potentialOptionCountries.Remove(state.currentCountry);
+
+        int listLength = Mathf.Min(optionCount, potentialOptionCountries.Count);
+
+        for (int i = 0; i < listLength; i++)
+        {
+            int countryIndex = UnityEngine.Random.Range(0, potentialOptionCountries.Count);
+            Country chosenCountry = potentialOptionCountries[countryIndex];
+            potentialOptionCountries.Remove(chosenCountry);
+
+            optionCountries.Add(chosenCountry);
+        }
+
+        int correctCountryIndex = UnityEngine.Random.Range(0, listLength);
+        optionCountries[correctCountryIndex] = correctCountry;
+
+        return optionCountries;
     }
 
     void loadStartMenu()
