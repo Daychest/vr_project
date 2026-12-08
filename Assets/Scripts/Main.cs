@@ -16,6 +16,7 @@ public class Country
     public string displayName;
     public string folderName;
     public Texture2D flagTexture;
+    public float tableRotation;
     public List<Location> locations;
     public Country()
     {
@@ -76,7 +77,7 @@ public enum ButtonType
 [System.Serializable]
 public enum TimerType
 {
-    SECOND_MARKER, CORRECT_ANSWER_RESULTS, WRONG_ANSWER_RESULTS
+    SECOND_MARKER, CORRECT_ANSWER_RESULTS, WRONG_ANSWER_RESULTS, MOVE_TABLE
 }
 
 [System.Serializable]
@@ -113,12 +114,15 @@ public class State
     public Thing correctOption;
     public Thing chosenOption;
     public int correctAnswers = 0;
+    public float tableRotation = -140;
+    public float tableTargetRotation = -140;
 }
 
 public class Main : MonoBehaviour
 {
     //Initialize stuff
     public TextMeshPro debugText;
+    public string debugCountryDisplayName;
 
     public LayerMask interactionLayer;
     public GameObject interactor;
@@ -148,14 +152,104 @@ public class Main : MonoBehaviour
     public float expandedRingScale;
     public float expansionSpeed;
     public float rotationSpeed;
+    public float tableRotationSpeed;
     public float exposureSpeed;
     public float rotationSnapBound;
     public float scalingSnapBound;
     public float markerSize;
     public float markerAnimationSpeed;
     public float markerAnimationDelay;
+    public float tableRotationDelay;
 
     Camera mainCamera;
+
+    // Start is called once before the first execution of Update after the MonoBehaviour is created
+    void Start()
+    {
+        mainCamera = Camera.main;
+        StartCoroutine(LoadPanoramas());
+    }
+
+    // Update is called once per frame
+    void Update()
+    {
+        if (Keyboard.current != null &&
+            Keyboard.current.spaceKey.wasPressedThisFrame)
+        {
+            loadLocation(state.currentLocation);
+        }
+        if (Keyboard.current.nKey.wasPressedThisFrame)
+        {
+            goToNextCountry();
+        }
+
+        float rotationAmount = debugRotationSpeed * Time.deltaTime;
+        if (Keyboard.current.leftShiftKey.isPressed)
+        {
+            rotationAmount *= 3;
+        }
+
+        if (Keyboard.current.aKey.isPressed)
+        {
+            player.transform.Rotate(0, -rotationAmount, 0);
+        }
+        if (Keyboard.current.dKey.isPressed)
+        {
+            player.transform.Rotate(0, rotationAmount, 0);
+        }
+        if (Keyboard.current.wKey.isPressed)
+        {
+            mainCamera.transform.Rotate(-rotationAmount, 0, 0);
+        }
+        if (Keyboard.current.sKey.isPressed)
+        {
+            mainCamera.transform.Rotate(rotationAmount, 0, 0);
+        }
+
+        handleRaycastInteraction();
+        updateThings();
+
+        if (state.exposureInAnimation)
+        {
+            if (state.exposureDarkening)
+            {
+                state.exposure = Mathf.Max(state.exposure - Time.deltaTime * exposureSpeed, 0);
+                if (state.exposure == 0)
+                {
+                    state.exposureDarkening = false;
+
+                    if (state.currentCountry == null || state.currentCountry.locations.Count == 0)
+                    {
+                        deleteRings();
+                        setSkybox(menuPanorama);
+                    }
+                    else
+                    {
+                        loadLocation(state.currentCountry.locations[0]);
+                    }
+                }
+            }
+            else
+            {
+                state.exposure = Mathf.Min(state.exposure + Time.deltaTime * exposureSpeed, 1);
+                if (state.exposure == 1)
+                {
+                    state.exposureInAnimation = false;
+                }
+            }
+            skyboxMaterial.SetFloat("_Exposure", state.exposure);
+        }
+
+        floatApproach(ref state.tableRotation, state.tableTargetRotation, tableRotationSpeed, 0);
+        updateTablePosition();
+    }
+
+    void updateTablePosition()
+    {
+        Vector2 pos = new Vector2(table.transform.position.x, table.transform.position.z);
+        pos = setVector2Angle(pos, state.tableRotation);
+        table.transform.position = new Vector3(pos.x, table.transform.position.y, pos.y);
+    }
 
     IEnumerator LoadPanoramas()
     {
@@ -369,13 +463,6 @@ public class Main : MonoBehaviour
         }
     }
 
-    // Start is called once before the first execution of Update after the MonoBehaviour is created
-    void Start()
-    {
-        mainCamera = Camera.main;
-        StartCoroutine(LoadPanoramas());
-    }
-
     public StreetViewValues stringToStreetViewValues(string str)
     {
         string[] pathSections = str.Split('\\');
@@ -419,77 +506,6 @@ public class Main : MonoBehaviour
         return new Vector2(x, y) * distanceMultiplier;
     }
 
-    // Update is called once per frame
-    void Update()
-    {
-        if (Keyboard.current != null &&
-            Keyboard.current.spaceKey.wasPressedThisFrame)
-        {
-            loadLocation(state.currentLocation);
-        }
-        if (Keyboard.current.nKey.wasPressedThisFrame)
-        {
-            goToNextCountry();
-        }
-
-        float rotationAmount = debugRotationSpeed * Time.deltaTime;
-        if (Keyboard.current.leftShiftKey.isPressed)
-        {
-            rotationAmount *= 3;
-        }
-
-        if (Keyboard.current.aKey.isPressed)
-        {
-            player.transform.Rotate(0, -rotationAmount, 0);
-        }
-        if (Keyboard.current.dKey.isPressed)
-        {
-            player.transform.Rotate(0, rotationAmount, 0);
-        }
-        if (Keyboard.current.wKey.isPressed)
-        {
-            mainCamera.transform.Rotate(-rotationAmount, 0, 0);
-        }
-        if (Keyboard.current.sKey.isPressed)
-        {
-            mainCamera.transform.Rotate(rotationAmount, 0, 0);
-        }
-
-        handleRaycastInteraction();
-        updateThings();
-
-        if (state.exposureInAnimation)
-        {
-            if (state.exposureDarkening)
-            {
-                state.exposure = Mathf.Max(state.exposure - Time.deltaTime * exposureSpeed, 0);
-                if (state.exposure == 0)
-                {
-                    state.exposureDarkening = false;
-
-                    if (state.currentCountry == null || state.currentCountry.locations.Count == 0)
-                    {
-                        deleteRings();
-                        setSkybox(menuPanorama);
-                    }
-                    else
-                    {
-                        loadLocation(state.currentCountry.locations[0]);
-                    }
-                }
-            }
-            else
-            {
-                state.exposure = Mathf.Min(state.exposure + Time.deltaTime * exposureSpeed, 1);
-                if (state.exposure == 1)
-                {
-                    state.exposureInAnimation = false;
-                }
-            }
-            skyboxMaterial.SetFloat("_Exposure", state.exposure);
-        }
-    }
-
     void deleteRings()
     {
         foreach (Thing thing in things)
@@ -503,16 +519,27 @@ public class Main : MonoBehaviour
 
     public void loadLocation(Location location)
     {
+        //float previousLocationRotation = 0;
+        //if (state.currentLocation != null)
+        //{
+        //    previousLocationRotation = state.currentLocation.streetViewValues.rotation;
+        //}
+        //float rotationFix = location.streetViewValues.rotation - previousLocationRotation;
+        //player.transform.localEulerAngles = player.transform.localEulerAngles + new Vector3(0, rotationFix, 0);
+        //state.tableRotation = state.tableRotation - rotationFix;
+
+
         state.currentLocation = location;
 
         setSkybox(location.panorama);
+        skyboxMaterial.SetFloat("_Rotation", location.streetViewValues.rotation);
 
         deleteRings();
 
         foreach (Connection connection in location.connections)
         {
-            Vector2 rotatedOffset = RotateVector2(connection.offset, -location.streetViewValues.rotation);
-            rotatedOffset = RotateVector2(rotatedOffset, rotationAngle);
+            //Vector2 rotatedOffset = rotateVector2(connection.offset, -location.streetViewValues.rotation);
+            Vector2 rotatedOffset = rotateVector2(connection.offset, rotationAngle);
 
             createRing(new Vector3(rotatedOffset.x, ringHeight, rotatedOffset.y), connection.location);
         }
@@ -542,7 +569,18 @@ public class Main : MonoBehaviour
         modifiable.LookAt(modifiable.position - vector);
     }
 
-    public Vector2 RotateVector2(Vector2 vector, float angleDegrees)
+    public Vector2 setVector2Angle(Vector2 vector, float angleDegrees)
+    {
+        float length = vector.magnitude;
+        float angle = angleDegrees * Mathf.Deg2Rad;
+
+        return new Vector2(
+            Mathf.Cos(angle) * length,
+            Mathf.Sin(angle) * length
+        );
+    }
+
+    public Vector2 rotateVector2(Vector2 vector, float angleDegrees)
     {
         float angle = angleDegrees * Mathf.Deg2Rad;
 
@@ -705,6 +743,19 @@ public class Main : MonoBehaviour
 
         startCountryTransition(quizCountries[0]);
         quizCountries.Remove(state.currentCountry);
+
+        if (debugCountryDisplayName != "")
+        {
+            foreach (Country country in countries)
+            {
+                if (country.displayName == debugCountryDisplayName)
+                {
+                    startCountryTransition(country);
+                }
+            }
+        }
+
+        createTimer(tableRotationDelay, TimerType.MOVE_TABLE);
 
         Thing topButton = createButton(0, ButtonType.TEXT);
         setButtonText(topButton, "Missä maassa olet?");
@@ -888,10 +939,15 @@ public class Main : MonoBehaviour
 
                         Thing wrongCountryButton = createCountryButton(2, state.chosenOption.country);
                         disableButtonInteraction(wrongCountryButton);
-                        activateMarker(wrongCountryButton, false);                        
+                        activateMarker(wrongCountryButton, false);
 
                         Thing nextButton = createButton(3, ButtonType.NEXT);
                         setButtonText(nextButton, "Jatka");
+                    }
+
+                    if (thing.timerType == TimerType.MOVE_TABLE)
+                    {
+                        state.tableTargetRotation = getClosestNewAngle(state.tableTargetRotation, state.currentCountry.tableRotation);
                     }
                 }
             }
@@ -965,5 +1021,23 @@ public class Main : MonoBehaviour
         {
             button.gameObject.GetComponent<Button>().wrong.SetActive(true);
         }
+    }
+
+    float getClosestNewAngle(float oldAngle, float newAngle)
+    {
+        float angleDiff = newAngle - oldAngle;
+        angleDiff %= 360;
+
+        if (angleDiff < -180)
+        {
+            angleDiff += 360;
+        }
+
+        if (angleDiff > 180)
+        {
+            angleDiff -= 360;
+        }
+
+        return oldAngle + angleDiff;
     }
 }

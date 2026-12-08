@@ -331,6 +331,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: '::'
   debugText: {fileID: 160055512}
+  debugCountryDisplayName: 
   interactionLayer:
     serializedVersion: 2
     m_Bits: 64
@@ -345,42 +346,52 @@ MonoBehaviour:
   - displayName: Australia
     folderName: australia
     flagTexture: {fileID: 2800000, guid: 4a30069281c48bc45a95a5fd8dce00fa, type: 3}
+    tableRotation: -125
     locations: []
   - displayName: Suomi
     folderName: finland
     flagTexture: {fileID: 2800000, guid: bbfb20cd1e839cd4fa3c1251cba1fad7, type: 3}
+    tableRotation: -30
     locations: []
   - displayName: Ranska
     folderName: france
     flagTexture: {fileID: 2800000, guid: a781d68834dc8c043be8d80a78e4cba7, type: 3}
+    tableRotation: 220
     locations: []
   - displayName: Italia
     folderName: italy
     flagTexture: {fileID: 2800000, guid: 9c5e43085685343428fde346539d8fae, type: 3}
+    tableRotation: -70
     locations: []
   - displayName: Japani
     folderName: japan
     flagTexture: {fileID: 2800000, guid: ec0d544884cbeef4e9604a62777b5008, type: 3}
+    tableRotation: 210
     locations: []
   - displayName: Norja
     folderName: norway
     flagTexture: {fileID: 2800000, guid: 94e73a622c0a6ae45a8511924756ea58, type: 3}
+    tableRotation: 148
     locations: []
   - displayName: Peru
     folderName: peru
     flagTexture: {fileID: 2800000, guid: a2c7a3ea65951234aac758fe0d7c0943, type: 3}
+    tableRotation: -115
     locations: []
   - displayName: "Ven\xE4j\xE4"
     folderName: russia
     flagTexture: {fileID: 2800000, guid: f27bc6efec4d4e84eb5f1eddd63ffda9, type: 3}
+    tableRotation: -45
     locations: []
   - displayName: Yhdistyneet kuningaskunnat
     folderName: united_kingdom
     flagTexture: {fileID: 2800000, guid: 5428c07a2f9b4604db9b20c0ef1a8209, type: 3}
+    tableRotation: 125
     locations: []
   - displayName: Yhdysvallat
     folderName: united_states
     flagTexture: {fileID: 2800000, guid: 08ee1134fd6fe8b40b95a5a109264c9f, type: 3}
+    tableRotation: 0
     locations: []
   quizCountries: []
   things: []
@@ -401,6 +412,7 @@ MonoBehaviour:
       displayName: 
       folderName: 
       flagTexture: {fileID: 0}
+      tableRotation: 0
       locations: []
     currentPanorama: {fileID: 0}
     exposureInAnimation: 0
@@ -423,6 +435,7 @@ MonoBehaviour:
         displayName: 
         folderName: 
         flagTexture: {fileID: 0}
+        tableRotation: 0
         locations: []
       timerType: 0
       timer: 0
@@ -454,6 +467,7 @@ MonoBehaviour:
         displayName: 
         folderName: 
         flagTexture: {fileID: 0}
+        tableRotation: 0
         locations: []
       timerType: 0
       timer: 0
@@ -469,23 +483,27 @@ MonoBehaviour:
           pitch: 0
           rotation: 0
     correctAnswers: 0
+    tableRotation: -140
+    tableTargetRotation: -140
   debugRotationSpeed: 30
   ringHeight: 1
   rotationAngle: 91
   distanceMultiplier: 1
   optionCount: 3
   buttonSpacing: 0.8
-  quizLength: 5
+  quizLength: 10
   expandedButtonScale: 1.1
   expandedRingScale: 1.5
   expansionSpeed: 5
   rotationSpeed: 10
+  tableRotationSpeed: 5
   exposureSpeed: 2
   rotationSnapBound: 1
   scalingSnapBound: 0.01
   markerSize: 0.1
   markerAnimationSpeed: 10
   markerAnimationDelay: 0.5
+  tableRotationDelay: 0.5
   references:
     version: 2
     RefIds: []
