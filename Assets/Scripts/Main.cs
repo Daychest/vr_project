@@ -62,21 +62,6 @@ public class StreetViewValues
 }
 
 [System.Serializable]
-public class ButtonState
-{
-    public string text = null;
-    public Color color = Color.gray;
-    public Country country = null;
-    public Action<GameObject> interactFunction;
-    public bool interactable = false;
-    public bool correct = false;
-    public bool wrong = false;
-    public float targetScale = 1;
-    public GameObject button;
-    public int position;
-}
-
-[System.Serializable]
 public enum ThingType
 {
     BUTTON, TIMER, RING
@@ -141,52 +126,33 @@ public class Main : MonoBehaviour
     public GameObject ringObject;
     public GameObject player;
     public GameObject table;
-    public GameObject topBox;
-    public GameObject continueButton;
-    public GameObject restartButton;
-    public GameObject startButton;
-    public GameObject quitButton;
-    public GameObject countryButtonObject;
     public GameObject buttonObject;
     public Texture2D menuPanorama;
 
      
     public List<Country> countries = new List<Country>();
     public List<Country> quizCountries = new List<Country>();
-    public List<GameObject> countryButtons = new List<GameObject>();
-    public List<GameObject> buttons = new List<GameObject>();
-    public List<ButtonState> buttonStates = new List<ButtonState>();
-    public List<GameObject> newButtons = new List<GameObject>();
-
-    public State state = new State();
-    
-    
-    
-
-    public List<GameObject> rings = new List<GameObject>();
     public List<Thing> things = new List<Thing>();
 
+    public State state = new State();
+
+
     public float debugRotationSpeed;
-
     public float ringHeight;
-
     public float rotationAngle;
-
     public float distanceMultiplier;
-
-    public int startLocation;
     public int optionCount;
     public float buttonSpacing;
     public int quizLength;
     public float expandedButtonScale;
     public float expandedRingScale;
     public float expansionSpeed;
-    public float markerAnimationSpeed;
     public float rotationSpeed;
     public float exposureSpeed;
     public float rotationSnapBound;
     public float scalingSnapBound;
     public float markerSize;
+    public float markerAnimationSpeed;
     public float markerAnimationDelay;
 
     Camera mainCamera;
@@ -329,12 +295,8 @@ public class Main : MonoBehaviour
 
         countries.RemoveAll(country => country.locations.Count == 0);
 
-        //loadLocation(locations[startLocation]);
-        //loadUnvisitedCountry();
         loadStartMenu();
     }
-
-    
 
     void resetGame()
     {
@@ -364,29 +326,6 @@ public class Main : MonoBehaviour
 
         flipAllButtonsAway();
 
-
-
-
-
-
-        //foreach (GameObject ring in rings)
-        //{
-        //    Destroy(ring);
-        //}
-        //rings.Clear();
-
-        //float tableHeight = 2 * buttonSpacing;
-        //topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
-        //restartButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
-
-        //continueButton.SetActive(false);
-
-        //foreach (GameObject countryButton in countryButtons)
-        //{
-        //    Destroy(countryButton);
-        //}
-        //countryButtons.Clear();
-
         string endText = state.correctAnswers + "/" + quizLength + " maata oikein";
         if (state.correctAnswers == quizLength)
         {
@@ -398,153 +337,6 @@ public class Main : MonoBehaviour
 
         Thing restartButton = createButton(1, ButtonType.START);
         setButtonText(restartButton, "Uudelleen");
-
-        //topBox.SetActive(true);
-        //topBox.GetComponentInChildren<TMP_Text>().text = endText;
-
-        //restartButton.SetActive(true);
-        //restartButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
-
-        //setSkybox(menuPanorama);
-    }
-
-    void startButtonInteract(GameObject startButtonBox)
-    {
-        startButton.SetActive(false);
-        restartButton.SetActive(false);
-        resetGame();
-        loadUnvisitedCountry();
-    }
-
-    void loadUnvisitedCountry()
-    {
-        if (quizCountries.Count <= 0)
-        {
-            loadEndMenu();
-            return;
-        }
-
-        state.currentCountry = quizCountries[0];
-        quizCountries.Remove(state.currentCountry);
-        loadLocation(state.currentCountry.locations[0]);
-
-        //clear stuff
-        continueButton.SetActive(false);
-
-        foreach (GameObject countryButton in countryButtons)
-        {
-            Destroy(countryButton);
-        }
-        countryButtons.Clear();
-
-        //create stuff
-        if (optionCount > countries.Count)
-        {
-            optionCount = countries.Count;
-        }
-
-        topBox.GetComponentInChildren<TMP_Text>().text = "Missä maassa olet?";
-
-        float tableHeight = (1 + optionCount) * buttonSpacing;
-        topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
-
-        List<Country> potentialCountries = new List<Country>(countries);
-        potentialCountries.Remove(state.currentCountry);
-
-        for (int i = 0; i < optionCount; i++)
-        {
-            GameObject countryButton = Instantiate(countryButtonObject);
-            countryButtons.Add(countryButton);
-            countryButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing * (i + 1), 0);
-             
-            int countryIndex = UnityEngine.Random.Range(0, potentialCountries.Count);
-            Country chosenCountry = potentialCountries[countryIndex];
-            setCountryButtonCountry(countryButton, chosenCountry);
-            potentialCountries.Remove(chosenCountry);
-
-            countryButton.GetComponentInChildren<Interaction>().interactFunction = countryButtonInteract;
-        }
-
-        int correctButtonIndex = UnityEngine.Random.Range(0, optionCount);
-        GameObject correctButton = countryButtons[correctButtonIndex];
-        setCountryButtonCountry(correctButton, state.currentCountry);
-    }
-
-    void setCountryButtonCountry(GameObject countryButton, Country country)
-    {
-        countryButton.GetComponent<CountryButton>().country = country;
-
-        Material flagMaterial = new Material(Shader.Find("Unlit/Transparent"));
-        flagMaterial.mainTexture = country.flagTexture;
-
-        GameObject flag = countryButton.GetComponent<CountryButton>().flag;
-        flag.GetComponent<MeshRenderer>().material = flagMaterial;
-
-        countryButton.GetComponentInChildren<TMP_Text>().text = country.displayName;
-    }
-
-    void countryButtonInteract(GameObject countryButtonBox)
-    {
-        GameObject countryButton = countryButtonBox.transform.parent.gameObject;
-        Country chosenCountry = countryButton.GetComponent<CountryButton>().country;
-
-        if (chosenCountry == state.currentCountry)
-        {
-            state.correctAnswers++;
-
-            float tableHeight = buttonSpacing * 3;
-
-            topBox.GetComponentInChildren<TMP_Text>().text = "Oikein!";
-            topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
-
-            foreach (GameObject countryButtonIter in countryButtons)
-            {
-                if (countryButtonIter != countryButton)
-                {
-                    Destroy(countryButtonIter);
-                }
-            }
-
-            countryButton.transform.position = topBox.transform.position - new Vector3(0, 1 * buttonSpacing, 0);
-            Destroy(countryButton.GetComponentInChildren<Interaction>());
-            countryButton.GetComponent<CountryButton>().correct.SetActive(true);
-
-            continueButton.SetActive(true);
-            continueButton.transform.position = topBox.transform.position - new Vector3(0, 2 * buttonSpacing, 0);
-            continueButton.GetComponentInChildren<Interaction>().interactFunction = continueButtonInteract;
-        }
-        else
-        {
-            float tableHeight = buttonSpacing * 4;
-
-            topBox.GetComponentInChildren<TMP_Text>().text = "Oikea vastaus: " + state.currentCountry.displayName;
-            topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
-
-            countryButton.transform.position = topBox.transform.position - new Vector3(0, 1 * buttonSpacing, 0);
-            Destroy(countryButton.GetComponentInChildren<Interaction>());
-            countryButton.GetComponent<CountryButton>().wrong.SetActive(true);
-
-            foreach (GameObject countryButtonIter in countryButtons)
-            {
-                if (countryButtonIter.GetComponent<CountryButton>().country == state.currentCountry)
-                {
-                    countryButtonIter.transform.position = topBox.transform.position - new Vector3(0, 2 * buttonSpacing, 0);
-                    Destroy(countryButtonIter.GetComponentInChildren<Interaction>());
-                    countryButtonIter.GetComponent<CountryButton>().correct.SetActive(true);
-                }
-                else
-                {
-                    if (countryButtonIter != countryButton)
-                    {
-                        Destroy(countryButtonIter);
-                    }
-                }
-            }
-
-            continueButton.SetActive(true);
-            continueButton.transform.position = topBox.transform.position - new Vector3(0, 3 * buttonSpacing, 0);
-            continueButton.GetComponentInChildren<Interaction>().interactFunction = continueButtonInteract;
-        }
     }
 
     void handleRaycastInteraction()
@@ -575,11 +367,6 @@ public class Main : MonoBehaviour
                 }
             }
         }
-    }
-
-    void continueButtonInteract(GameObject continueButtonBox)
-    {
-        loadUnvisitedCountry();
     }
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
@@ -632,11 +419,6 @@ public class Main : MonoBehaviour
         return new Vector2(x, y) * distanceMultiplier;
     }
 
-    public void ringInteract(GameObject ring)
-    {
-        loadLocation(ring.GetComponent<Ring>().targetLocation);
-    }
-
     // Update is called once per frame
     void Update()
     {
@@ -647,7 +429,7 @@ public class Main : MonoBehaviour
         }
         if (Keyboard.current.nKey.wasPressedThisFrame)
         {
-            loadUnvisitedCountry();
+            goToNextCountry();
         }
 
         float rotationAmount = debugRotationSpeed * Time.deltaTime;
@@ -965,16 +747,6 @@ public class Main : MonoBehaviour
     void loadStartMenu()
     {
         setSkybox(menuPanorama);
-
-        //float tableHeight = 2 * buttonSpacing;
-        //topBox.transform.position = table.transform.position + new Vector3(0, tableHeight / 2, 0);
-        //startButton.transform.position = topBox.transform.position - new Vector3(0, buttonSpacing, 0);
-
-        //topBox.SetActive(true);
-        //topBox.GetComponentInChildren<TMP_Text>().text = "Matkalippu";
-
-        //startButton.SetActive(true);
-        //startButton.GetComponentInChildren<Interaction>().interactFunction = startButtonInteract;
 
         Thing button1 = createButton(0, ButtonType.TEXT);
         setButtonText(button1, "° MATKALIPPU °");
