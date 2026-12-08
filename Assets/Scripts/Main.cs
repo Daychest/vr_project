@@ -548,7 +548,10 @@ public class Main : MonoBehaviour
 
     void handleRaycastInteraction()
     {
-        Ray ray = mainCamera.ViewportPointToRay(new Vector3(0.5f, 0.5f, 0f));
+        Ray ray = new Ray(
+            interactor.transform.position,
+            interactor.transform.forward
+        );
 
         if (Physics.Raycast(ray, out RaycastHit hit, 100f, interactionLayer))
         {
@@ -996,7 +999,7 @@ public class Main : MonoBehaviour
                 thing.gameObject.transform.position = topButtonPos - new Vector3(0, thing.buttonPos * buttonSpacing, 0);
 
 
-                lookAwayFrom(thing.gameObject.transform, mainCamera.transform);
+                lookAwayFrom(thing.gameObject.transform, interactor.transform);
 
                 if (thing.inRotation)
                 {
