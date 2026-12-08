@@ -162,6 +162,7 @@ public class Main : MonoBehaviour
     public float markerAnimationSpeed;
     public float markerAnimationDelay;
     public float countryButtonShowDelay;
+    public float raycastRange;
 
     Camera mainCamera;
 
@@ -445,7 +446,7 @@ public class Main : MonoBehaviour
             interactor.transform.forward
         );
 
-        if (Physics.Raycast(ray, out RaycastHit hit, 100f, interactionLayer))
+        if (Physics.Raycast(ray, out RaycastHit hit, raycastRange, interactionLayer))
         {
             //Debug.Log("Hit: " + hit.collider.gameObject.name);
             GameObject hitObject = hit.collider.gameObject;
