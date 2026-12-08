@@ -132,7 +132,8 @@ public class Main : MonoBehaviour
     public GameObject table;
     public GameObject buttonObject;
     public Texture2D menuPanorama;
-    public Material darkBrownButtonMaterial;
+    public Material textButtonMaterial;
+    public Material countryButtonMaterial;
 
      
     public List<Country> countries = new List<Country>();
@@ -627,7 +628,12 @@ public class Main : MonoBehaviour
         if (buttonType == ButtonType.TEXT)
         {
             disableButtonInteraction(button);
-            buttonScript.box.GetComponent<MeshRenderer>().material = darkBrownButtonMaterial;
+            buttonScript.box.GetComponent<MeshRenderer>().material = textButtonMaterial;
+        }
+
+        if (buttonType == ButtonType.COUNTRY)
+        {
+            buttonScript.box.GetComponent<MeshRenderer>().material = countryButtonMaterial;
         }
 
         return button;
