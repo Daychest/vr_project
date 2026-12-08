@@ -342,6 +342,7 @@ MonoBehaviour:
   table: {fileID: 976922080}
   buttonObject: {fileID: 1492713588095507617, guid: 51b59084c40ea114081ab2e28eea4006, type: 3}
   menuPanorama: {fileID: 2800000, guid: 8a16c7c0077b313408239523ff7f44f0, type: 3}
+  darkBrownButtonMaterial: {fileID: 2100000, guid: 88a77a49915f27c49ad19741408dc714, type: 2}
   countries:
   - displayName: Australia
     folderName: australia
@@ -491,7 +492,7 @@ MonoBehaviour:
   distanceMultiplier: 1
   optionCount: 3
   buttonSpacing: 0.8
-  quizLength: 10
+  quizLength: 5
   expandedButtonScale: 1.1
   expandedRingScale: 1.5
   expansionSpeed: 5

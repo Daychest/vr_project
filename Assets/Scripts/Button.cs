@@ -10,6 +10,7 @@ public class Button : MonoBehaviour
     public GameObject marker;
     public GameObject correct;
     public GameObject wrong;
+    public GameObject box;
     public TMP_Text text;
     public TMP_Text countryText;
 

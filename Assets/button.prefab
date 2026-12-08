@@ -142,6 +142,7 @@ MonoBehaviour:
   marker: {fileID: 4224412354347495534}
   correct: {fileID: 8544623351808570134}
   wrong: {fileID: 532198687450805820}
+  box: {fileID: 4282099574044124837}
   text: {fileID: 7942612284599346858}
   countryText: {fileID: 1784203398643331760}
   objectsToRotate:
@@ -242,6 +243,7 @@ MonoBehaviour:
       displayName: 
       folderName: 
       flagTexture: {fileID: 0}
+      tableRotation: 0
       locations: []
     timerType: 0
     timer: 0
