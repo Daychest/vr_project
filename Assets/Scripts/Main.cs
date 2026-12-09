@@ -71,7 +71,7 @@ public enum ThingType
 [System.Serializable]
 public enum ButtonType
 {
-    TEXT, START, COUNTRY, NEXT
+    TEXT, START, COUNTRY, NEXT, CREDITS, QUIT
 }
 
 [System.Serializable]
@@ -132,8 +132,8 @@ public class Main : MonoBehaviour
     public GameObject table;
     public GameObject buttonObject;
     public Texture2D menuPanorama;
-    public Material textButtonMaterial;
-    public Material countryButtonMaterial;
+    public Material darkestButtonMaterial;
+    public Material darkerButtonMaterial;
 
      
     public List<Country> countries = new List<Country>();
@@ -432,11 +432,9 @@ public class Main : MonoBehaviour
             endText += ". Hienoa!";
         }
 
-        Thing topButton = createButton(0, ButtonType.TEXT);
-        setButtonText(topButton, endText);
-
-        Thing restartButton = createButton(1, ButtonType.START);
-        setButtonText(restartButton, "Uudelleen");
+        createButton(0, ButtonType.TEXT, endText);
+        createButton(1, ButtonType.START, "Uudelleen");
+        createButton(2, ButtonType.QUIT, "Poistu");
     }
 
     void handleRaycastInteraction()
@@ -598,7 +596,7 @@ public class Main : MonoBehaviour
         DynamicGI.UpdateEnvironment();
     }
 
-    Thing createButton(int pos, ButtonType buttonType)
+    Thing createButton(int pos, ButtonType buttonType, string text = "")
     {
         Thing button = new Thing();
         button.thingType = ThingType.BUTTON;
@@ -613,6 +611,11 @@ public class Main : MonoBehaviour
         button.gameObject = Instantiate(buttonObject);
         button.gameObject.GetComponentInChildren<ThingScript>().thing = button;
         button.gameObject.GetComponentInChildren<Interaction>().interactFunction = thingInteraction;
+
+        if (text != "")
+        {
+            setButtonText(button, text);
+        }
 
         Button buttonScript = button.gameObject.GetComponent<Button>();
 
@@ -629,15 +632,26 @@ public class Main : MonoBehaviour
         if (buttonType == ButtonType.TEXT)
         {
             disableButtonInteraction(button);
-            buttonScript.box.GetComponent<MeshRenderer>().material = textButtonMaterial;
+            setButtonMaterial(button, darkestButtonMaterial);
         }
 
         if (buttonType == ButtonType.COUNTRY)
         {
-            buttonScript.box.GetComponent<MeshRenderer>().material = countryButtonMaterial;
+            setButtonMaterial(button, darkerButtonMaterial);
+        }
+
+        if (buttonType == ButtonType.START)
+        {
+            setButtonMaterial(button, darkerButtonMaterial);
         }
 
         return button;
+    }
+
+    void setButtonMaterial(Thing button, Material material)
+    {
+        Button buttonScript = button.gameObject.GetComponent<Button>();
+        buttonScript.box.GetComponent<MeshRenderer>().material = material;
     }
 
     Thing createCountryButton(int pos, Country country)
@@ -696,6 +710,26 @@ public class Main : MonoBehaviour
             if (interactedThing.buttonType == ButtonType.NEXT)
             {
                 goToNextCountry();
+            }
+
+            if (interactedThing.buttonType == ButtonType.CREDITS)
+            {
+                flipAllButtonsAway();
+
+                createButton(0, ButtonType.TEXT, "Tekijät");
+
+                Thing creatorButton1 = createButton(1, ButtonType.TEXT, "Veikka Päivärinta");
+                setButtonMaterial(creatorButton1, darkerButtonMaterial);
+
+                Thing creatorButton2 = createButton(2, ButtonType.TEXT, "Helena Paakki");
+                setButtonMaterial(creatorButton2, darkerButtonMaterial);
+
+                createButton(3, ButtonType.QUIT, "Takaisin");
+            }
+
+            if (interactedThing.buttonType == ButtonType.QUIT)
+            {
+                loadStartMenu();
             }
 
             if (interactedThing.buttonType == ButtonType.COUNTRY)
@@ -787,11 +821,11 @@ public class Main : MonoBehaviour
     {
         setSkybox(menuPanorama);
 
-        Thing button1 = createButton(0, ButtonType.TEXT);
-        setButtonText(button1, "° MATKALIPPU °");
+        flipAllButtonsAway();
 
-        Thing button2 = createButton(1, ButtonType.START);
-        setButtonText(button2, "Aloita");
+        createButton(0, ButtonType.TEXT, "° MATKALIPPU °");
+        createButton(1, ButtonType.START, "Aloita");
+        createButton(2, ButtonType.CREDITS, "Tekijät");
     }
 
     public void deleteThing(Thing thing)
@@ -903,23 +937,20 @@ public class Main : MonoBehaviour
                     {
                         flipAllButtonsAway();
 
-                        Thing topButton = createButton(0, ButtonType.TEXT);
-                        setButtonText(topButton, "Oikein!");
+                        Thing topButton = createButton(0, ButtonType.TEXT, "Oikein!");
 
                         Thing correctCountryButton = createCountryButton(1, state.currentCountry);
                         disableButtonInteraction(correctCountryButton);
                         activateMarker(correctCountryButton, true);
 
-                        Thing nextButton = createButton(2, ButtonType.NEXT);
-                        setButtonText(nextButton, "Jatka");
+                        createButton(2, ButtonType.NEXT, "Jatka");
                     }
 
                     if (thing.timerType == TimerType.WRONG_ANSWER_RESULTS)
                     {
                         flipAllButtonsAway();
 
-                        Thing topButton = createButton(0, ButtonType.TEXT);
-                        setButtonText(topButton, "Oikea vastaus: " + state.currentCountry.displayName);
+                        Thing topButton = createButton(0, ButtonType.TEXT, "Oikea vastaus: " + state.currentCountry.displayName);
 
                         Thing correctCountryButton = createCountryButton(1, state.currentCountry);
                         disableButtonInteraction(correctCountryButton);
@@ -929,16 +960,14 @@ public class Main : MonoBehaviour
                         disableButtonInteraction(wrongCountryButton);
                         activateMarker(wrongCountryButton, false);
 
-                        Thing nextButton = createButton(3, ButtonType.NEXT);
-                        setButtonText(nextButton, "Jatka");
+                        Thing nextButton = createButton(3, ButtonType.NEXT, "Jatka");
                     }
 
                     if (thing.timerType == TimerType.SHOW_COUNTRY_BUTTONS)
                     {
                         flipAllButtonsAway();
 
-                        Thing topButton = createButton(0, ButtonType.TEXT);
-                        setButtonText(topButton, "Missä maassa olet?");
+                        Thing topButton = createButton(0, ButtonType.TEXT, "Missä maassa olet?");
 
                         List<Country> optionCountries = getOptionCountries(state.currentCountry);
                         for (int i = 0; i < optionCountries.Count; i++)

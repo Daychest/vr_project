@@ -342,8 +342,8 @@ MonoBehaviour:
   table: {fileID: 976922080}
   buttonObject: {fileID: 1492713588095507617, guid: 51b59084c40ea114081ab2e28eea4006, type: 3}
   menuPanorama: {fileID: 2800000, guid: 8a16c7c0077b313408239523ff7f44f0, type: 3}
-  textButtonMaterial: {fileID: 2100000, guid: 88a77a49915f27c49ad19741408dc714, type: 2}
-  countryButtonMaterial: {fileID: 2100000, guid: f74374fbf4010e244903c9784e3e15eb, type: 2}
+  darkestButtonMaterial: {fileID: 2100000, guid: 88a77a49915f27c49ad19741408dc714, type: 2}
+  darkerButtonMaterial: {fileID: 2100000, guid: f74374fbf4010e244903c9784e3e15eb, type: 2}
   countries:
   - displayName: Australia
     folderName: australia
